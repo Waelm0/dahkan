@@ -93,6 +93,7 @@ select option{background:#2c1640}
 .modal .panel{max-width:760px;line-height:1.9}
 .modal h4{color:var(--gold2);margin:14px 0 4px}
 .crown{font-size:60px;text-align:center}
+.submitbar{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,transparent,var(--panel) 35%);padding:14px 0 4px;margin-top:4px}
 .clock{background:#00000033;border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
 .clock.low{background:#ff6b7d33;color:#ffd0d6;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
@@ -180,24 +181,28 @@ const newPeer=id=>id?new Peer(id,SRV):new Peer(SRV);
 /* ========================= الاتصال: المضيف ========================= */
 function hostPeer(code,onOpen,tries){
   tries=tries||0;
-  peer=newPeer(PREFIX+code);
-  peer.on('open',onOpen);
-  peer.on('connection',c=>{
+  const pr=newPeer(PREFIX+code);peer=pr;
+  pr.on('open',()=>{if(peer===pr)onOpen()});
+  pr.on('connection',c=>{
+    if(peer!==pr){try{c.close()}catch(e){}return}
     c.on('data',d=>onGuest(c,d));
     c.on('close',()=>{if(c.pname&&conns[c.pname]===c){const p=P(c.pname);if(p&&p.on){p.on=false;push()}}});
     c.on('error',()=>{});
   });
-  peer.on('error',e=>{
+  pr.on('error',e=>{
+    if(peer!==pr)return;
     if(e.type==='unavailable-id'){
-      try{peer.destroy()}catch(x){}
+      try{pr.destroy()}catch(x){}
       if(!G){myCode=makeCode();hostPeer(myCode,onOpen)}
       else if(tries<40){status='عم نسترجع الغرفة '+code+'... ('+(tries+1)+')';render();setTimeout(()=>hostPeer(code,onOpen,tries+1),3000)}
       else msg('ما قدرنا نسترجع نفس الكود. سكّر كل الصفحات المفتوحة على اللعبة وجرّب كمان مرة.');
     }else if(e.type==='peer-unavailable'){/* ignore */}
-    else{status='مشكلة بالاتصال بالسيرفر ('+e.type+')، عم نعيد المحاولة...';render();setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(x){}},3000)}
+    else{status='مشكلة بالاتصال بالسيرفر، عم نعيد المحاولة...';render();setTimeout(()=>{try{if(peer===pr&&!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(x){}},3000)}
   });
-  peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed)peer.reconnect()}catch(x){}},2000));
+  pr.on('disconnected',()=>setTimeout(()=>{try{if(peer===pr&&!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(x){}},1500));
 }
+/* host: if signalling to the server is lost and not recovering, keep trying (guests that are already connected keep playing) */
+setInterval(()=>{if(isHost&&peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}},5000);
 function createRoom(){
   isHost=true;myCode=makeCode();msg('عم نفتح الغرفة...');
   hostPeer(myCode,()=>{
@@ -262,41 +267,52 @@ setInterval(()=>{
 },4000);
 
 /* ========================= الاتصال: اللاعب ========================= */
+let connT=0,everJoined=false,peerOkT=0;
+function guestPeer(){
+  const pr=newPeer();peer=pr;peerOkT=Date.now();
+  pr.on('open',()=>{if(peer===pr&&wantJoin)connect()});
+  pr.on('error',e=>{
+    if(peer!==pr)return;
+    if(e.type==='peer-unavailable'){
+      if(everJoined){status='المضيف مش موجود حالياً، عم نحاول نرجع...';connT=Date.now()-3000;render()}
+      else{wantJoin=false;status='ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الصفحة.';render()}
+    }else if(wantJoin){status='مشكلة بالاتصال، عم نعيد المحاولة...';render()}
+  });
+  pr.on('disconnected',()=>setTimeout(()=>{try{if(peer===pr&&!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(x){}},1500));
+}
 function guestStart(){
-  if(!peer||peer.destroyed){
-    peer=newPeer();
-    peer.on('open',connect);
-    peer.on('error',e=>{
-      if(e.type==='peer-unavailable'){
-        if(joined){status='المضيف مش موجود حالياً، عم نحاول نرجع...';render()}
-        else{wantJoin=false;status='ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الصفحة.';render()}
-      }else{status='مشكلة بالاتصال ('+e.type+')، عم نعيد المحاولة...';render()}
-    });
-    peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed)peer.reconnect()}catch(x){}},2000));
-  }else if(peer.open)connect();
+  if(!wantJoin)return;
+  connT=Date.now();
+  if(!peer||peer.destroyed){guestPeer();return}
+  if(peer.open){connect();return}
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}}
 }
 function connect(){
   if(hostConn){try{hostConn.close()}catch(e){}}
+  connT=Date.now();
   const c=peer.connect(PREFIX+myCode,{reliable:true});hostConn=c;
-  c.on('open',()=>{c.send({t:'join',name:myName,token:myToken});lastPong=Date.now()});
+  c.on('open',()=>{if(c!==hostConn)return;c.send({t:'join',name:myName,token:myToken});lastPong=Date.now()});
   c.on('data',d=>{
     if(c!==hostConn||!d)return;lastPong=Date.now();
-    if(d.t==='view'){V=d.v;recvAt=Date.now();if(!joined){joined=true;saveMe('guest')}status='';render()}
-    else if(d.t==='err'){toast(d.m);if(d.fatal){V=null;joined=false;wantJoin=false;sessionStorage.removeItem('dz-me');status=d.m;render()}}
+    if(d.t==='hostgone'){lastPong=0;connT=Date.now()-3500;status='المضيف عم يرجع، استنى ثواني...';render();return}
+    if(d.t==='view'){V=d.v;recvAt=Date.now();if(!joined){joined=true;everJoined=true;saveMe('guest')}if(status)status='';render()}
+    else if(d.t==='err'){toast(d.m);if(d.fatal){V=null;joined=false;everJoined=false;wantJoin=false;sessionStorage.removeItem('dz-me');status=d.m;render()}}
   });
-  c.on('close',()=>{if(c===hostConn&&joined){status='انقطع الاتصال، عم نعيد المحاولة...';render()}});
+  c.on('close',()=>{if(c===hostConn&&wantJoin){if(joined){status='انقطع الاتصال، عم نعيد المحاولة...';render()}connT=Math.min(connT,Date.now()-4000)}});
   c.on('error',()=>{});
 }
 setInterval(()=>{
   if(isHost||!wantJoin)return;
-  if(hostConn&&hostConn.open){try{hostConn.send({t:'ping'})}catch(e){}}
-  if(Date.now()-lastPong>12000){
-    lastPong=Date.now();
-    if(joined){status='انقطع الاتصال، عم نعيد المحاولة...';render()}
-    if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}
-    if(peer&&peer.open)connect();else if(!peer||peer.destroyed)guestStart();
-  }
-},4000);
+  if(peer&&peer.open)peerOkT=Date.now();
+  const open=!!(hostConn&&hostConn.open);
+  if(open){try{hostConn.send({t:'ping'})}catch(e){}}
+  if(open&&Date.now()-lastPong<12000)return;          // healthy
+  if(Date.now()-connT<5000)return;                     // an attempt is still in progress
+  if(everJoined&&!status){status='انقطع الاتصال، عم نعيد المحاولة...';render()}
+  // a peer that never opened (stuck signalling) is thrown away and rebuilt
+  if(peer&&!peer.destroyed&&!peer.open&&Date.now()-peerOkT>10000){try{peer.destroy()}catch(e){}peer=null}
+  guestStart();
+},2000);
 function send(a,x){
   const d=Object.assign({t:'act',a},x||{});
   if(isHost){const e=act(myName,d);if(e)toast(e);push()}
@@ -310,7 +326,7 @@ function leaveRoom(){
   const old=peer;setTimeout(()=>{try{old&&old.destroy()}catch(e){}},400);
   try{sessionStorage.removeItem('dz-me');if(isHost)localStorage.removeItem('dz-game')}catch(e){}
   Object.keys(conns).forEach(k=>delete conns[k]);
-  peer=null;hostConn=null;G=null;V=null;isHost=false;joined=false;wantJoin=false;myCode='';myToken=rnd();
+  peer=null;hostConn=null;G=null;V=null;isHost=false;joined=false;wantJoin=false;everJoined=false;myCode='';myToken=rnd();
   sel=[];chaosSel='';armed='';status='';showRules=false;
 }
 function newRoom(){const n=myName;leaveRoom();myName=n;setTimeout(createRoom,500)}
@@ -318,7 +334,7 @@ function newRoom(){const n=myName;leaveRoom();myName=n;setTimeout(createRoom,500
 const P=n=>G.players.find(p=>p.name===n);
 function addPlayer(n,tok){G.players.push({name:n,token:tok,score:0,hand:[],chaos:[],on:true})}
 function log(m){G.log.unshift(m);G.log=G.log.slice(0,14)}
-function drawW(){if(!G.dw.length){if(!G.uw.length)return 'لا شيء. حرفيًا لا شيء';G.dw=sh(G.uw);G.uw=[];log('🔄 انخلطت البطاقات البيضاء المستعملة من جديد')}return G.dw.pop()}
+function drawW(){if(!G.dw.length){if(!G.uw.length){G.extraN=(G.extraN||0)+1;return '🃏 بطاقة جوكر #'+G.extraN}G.dw=sh(G.uw);G.uw=[];log('🔄 انخلطت البطاقات البيضاء المستعملة من جديد')}return G.dw.pop()}
 function drawB(){if(!G.db.length)G.db=sh(B);return G.db.pop()}
 function judgeName(){return G.special?G.special.judge:G.order[G.round%G.order.length]}
 function submitters(){if(G.special)return G.special.pair.slice();const j=judgeName();return G.order.filter(n=>n!==j)}
@@ -363,7 +379,7 @@ function checkKing(gainers,before){
   }
   const k=P(G.king);if(!k)return;
   const kb=before?before[G.king]:-1e9;
-  const over=ps.filter(p=>p.name!==G.king&&p.score>k.score&&(!before||before[p.name]<=kb)).sort((a,b)=>b.score-a.score||(gainers.includes(b.name)-gainers.includes(a.name)));
+  const over=ps.filter(p=>p.name!==G.king&&p.score>k.score&&(!before||gainers.includes(p.name)||before[p.name]<=kb)).sort((a,b)=>b.score-a.score||(gainers.includes(b.name)-gainers.includes(a.name)));
   if(!over.length)return;
   const ch=over[0].name;
   if(judgeName()===G.king&&!G.special){G.pendingDuel=[G.king,ch];log('⚔️ الملك كان حكم و'+ch+' تجاوزه. الجولة الجاية مواجهة ثنائية بينهم على التاج')}
@@ -415,8 +431,9 @@ function nextRound(){
   G.players.forEach(refill);
   if(!(sp&&sp.type==='duel'))G.round++;
   if(G.pendingDuel){
-    const pair=G.pendingDuel;G.pendingDuel=null;let j=null;
-    for(let i=0;i<G.order.length;i++){const x=G.order[(G.round+i)%G.order.length];if(!pair.includes(x)){j=x;break}}
+    const pair=G.pendingDuel;G.pendingDuel=null;
+    const nxt=G.order[G.round%G.order.length],cand=G.order.filter(x=>!pair.includes(x)),pref=cand.filter(x=>x!==nxt&&(P(x)||{}).on);
+    const j=(pref.length?pref:cand)[Math.floor(Math.random()*(pref.length?pref:cand).length)];
     newRound();G.special={type:'duel',pair,judge:j};log('⚔️ مواجهة على التاج: '+pair.join(' ضد ')+'، والحكم '+j);return;
   }
   if(G.round>=G.total){G.phase='end';log('🏁 خلصت اللعبة!');return}
@@ -653,7 +670,7 @@ function render(){
     else if(V.wasta){
       M+=`<div class="panel"><h3>🤝 واسطة</h3><p class="muted">اختار وحدة من الـ3، وقرّر شو بتبدّل من إيدك</p><div class="row"><select id="wp">${opt('wp',V.wasta.map((c,i)=>[String(i),c]))}</select> بدل <select id="wr">${opt('wr',V.hand.map(c=>[c,c]))}</select><button class="btn gold" data-a="wasta">تأكيد</button></div></div>`;
     }else{
-      M+=`<div class="panel"><h3>${blanks>1?'اختار بطاقتين بالترتيب (الأولى للفراغ الأول)':'اختار بطاقة'}</h3><div class="hand">`+V.hand.map((c,i)=>{const k=sel.indexOf(c);return `<button class="wcard${k>=0?' sel':''}" data-a="pick" data-i="${i}">${k>=0&&blanks>1?'<span class="badge">'+(k+1)+'</span>':''}${esc(c)}</button>`}).join('')+`</div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="submit" ${sel.length!==blanks?'disabled':''}>سلّم الإجابة</button></div></div>`;
+      M+=`<div class="panel"><h3>${blanks>1?'اختار بطاقتين بالترتيب (الأولى للفراغ الأول)':'اختار بطاقة'}</h3><div class="hand">`+V.hand.map((c,i)=>{const k=sel.indexOf(c);return `<button class="wcard${k>=0?' sel':''}" data-a="pick" data-i="${i}">${k>=0&&blanks>1?'<span class="badge">'+(k+1)+'</span>':''}${esc(c)}</button>`}).join('')+`</div><div class="row submitbar"><button class="btn gold" data-a="submit" ${sel.length!==blanks?'disabled':''}>سلّم الإجابة</button><span class="muted">${sel.length}/${blanks}</span></div></div>`;
     }
     if(inS&&!V.mySub&&!V.wasta&&!sp){
       const usedRound=Object.values(V.rc).includes(me);
@@ -719,6 +736,8 @@ function render(){
     M+=`<div class="panel"><h3>بطاقاتك</h3><div class="hand">`+V.hand.map(c=>`<div class="wcard${used.includes(c)?' used':''}" style="cursor:default">${esc(c)}</div>`).join('')+`</div></div>`;
   }
   app.innerHTML=h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():'');
+  const turn=(V.phase==='play'&&inS&&!V.mySub)||(['judge','tiebreak'].includes(V.phase)&&iJudge)||(V.phase==='confirm'&&iJudge)||(V.phase==='vote'&&!iJudge&&V.myVote==null)||(V.phase==='king'&&V.king===me)||(V.phase==='result'&&iJudge);
+  document.title=(turn?'🔔 دورك! · ':'')+'مملكة ضحكان 👑';
   tick();
 }
 
@@ -728,8 +747,9 @@ app.addEventListener('click',e=>{
   if(a==='rules'){showRules=true;render();return}
   if(a==='rules-close'){if(b.classList.contains('modal')&&e.target!==b)return;showRules=false;render();return}
   if(a==='create'){myName=(document.getElementById('nm').value||'').trim().slice(0,20);if(!myName){msg('اكتب اسمك أول');return}createRoom();return}
-  if(a==='join'){myName=(document.getElementById('nm').value||'').trim().slice(0,20);myCode=(document.getElementById('cd').value||'').trim().toUpperCase();if(!myName||myCode.length!==4){msg('اكتب اسمك وكود الغرفة (4 أحرف)');return}wantJoin=true;joined=false;status='عم نتصل...';render();guestStart();return}
-  if(a==='resume'){resumeHost();return}
+  if(a==='join'){myName=(document.getElementById('nm').value||'').trim().slice(0,20);myCode=(document.getElementById('cd').value||'').trim().toUpperCase();if(!myName||myCode.length!==4){msg('اكتب اسمك وكود الغرفة (4 أحرف)');return}wantJoin=true;joined=false;everJoined=false;status='عم نتصل...';render();guestStart();return}
+  if(a==='resume'){let s0=null;try{s0=JSON.parse(localStorage.getItem('dz-game')||'null')}catch(e){}
+    if(s0&&s0.G)probe(s0.G.code,'',true).then(busy=>{if(busy)msg('هاي الغرفة لسا مفتوحة بتاب تاني عندك. كمّل من هداك التاب.');else resumeHost()});return}
   if(a==='pick'){const c=V.hand[+b.dataset.i],k=sel.indexOf(c),bl=nb(V.black);if(k>=0)sel.splice(k,1);else if(sel.length<bl)sel.push(c);else if(bl===1)sel=[c];render();return}
   if(a==='submit'){if(sel.length!==nb(V.black))return;send('submit',{cards:sel.slice()});return}
   if(a==='chsel'){chaosSel=b.dataset.c===chaosSel?'':b.dataset.c;render();return}
@@ -761,12 +781,27 @@ function tick(){
   el.classList.toggle('low',s<=10);
 }
 setInterval(tick,250);
+/* المضيف بيسكّر أو بيعمل تحديث: خبّر اللاعبين يرجعوا يتصلوا فوراً */
+addEventListener('pagehide',()=>{if(isHost&&G){Object.values(conns).forEach(c=>{try{if(c.open)c.send({t:'hostgone'})}catch(e){}})}});
+/* حماية من فتح نفس اللاعب بتابين (Duplicate tab) */
+const TAB=rnd(),BC=(()=>{try{return new BroadcastChannel('dahkan-tabs')}catch(e){return null}})();
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.t!=='probe'||d.from===TAB)return;
+  const mine=d.host?(isHost&&G&&myCode===d.code):(!isHost&&wantJoin&&myCode===d.code&&myName===d.name);
+  if(mine)BC.postMessage({t:'here',to:d.from})};
+function probe(code,name,host){return new Promise(res=>{if(!BC)return res(false);let got=false;
+  const h=e=>{const d=e.data||{};if(d.t==='here'&&d.to===TAB)got=true};BC.addEventListener('message',h);
+  BC.postMessage({t:'probe',from:TAB,code,name,host});setTimeout(()=>{BC.removeEventListener('message',h);res(got)},350)})}
 /* استرجاع تلقائي بعد تحديث الصفحة */
-(function boot(){
+(async function boot(){
   let me=null;try{me=JSON.parse(sessionStorage.getItem('dz-me')||'null')}catch(e){}
+  if(me&&await probe(me.code,me.name,me.role==='host')){
+    try{sessionStorage.removeItem('dz-me')}catch(e){}
+    myName=me.role==='host'?'':me.name;status=me.role==='host'?'الغرفة '+me.code+' مفتوحة بتاب تاني. هاد التاب صار جديد: افتح غرفة جديدة أو انضم بإسم تاني.':'إنت داخل الغرفة '+me.code+' بتاب تاني. إذا بدك تلعب من هون كمان، ادخل باسم تاني.';
+    render();return;
+  }
   if(me){myName=me.name;myCode=me.code;myToken=me.token||myToken;
     if(me.role==='host'){resumeHost();return}
-    wantJoin=true;status='عم نرجع للغرفة...';render();guestStart();return;}
+    wantJoin=true;everJoined=true;status='عم نرجع للغرفة...';render();guestStart();return;}
   render();
 })();
 </script>
