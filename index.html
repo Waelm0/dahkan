@@ -796,7 +796,7 @@ function probe(code,name,host){return new Promise(res=>{if(!BC)return res(false)
   let me=null;try{me=JSON.parse(sessionStorage.getItem('dz-me')||'null')}catch(e){}
   if(me&&await probe(me.code,me.name,me.role==='host')){
     try{sessionStorage.removeItem('dz-me')}catch(e){}
-    myName=me.role==='host'?'':me.name;status=me.role==='host'?'الغرفة '+me.code+' مفتوحة بتاب تاني. هاد التاب صار جديد: افتح غرفة جديدة أو انضم بإسم تاني.':'إنت داخل الغرفة '+me.code+' بتاب تاني. إذا بدك تلعب من هون كمان، ادخل باسم تاني.';
+    myName=me.role==='host'?'':me.name;status=me.role==='host'?'الغرفة '+me.code+' مفتوحة بتاب تاني. هاد التاب صار جديد: افتح غرفة جديدة أو انضم باسم تاني.':'إنت داخل الغرفة '+me.code+' بتاب تاني. إذا بدك تلعب من هون كمان، ادخل باسم تاني.';
     render();return;
   }
   if(me){myName=me.name;myCode=me.code;myToken=me.token||myToken;
