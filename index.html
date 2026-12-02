@@ -93,6 +93,9 @@ select option{background:#2c1640}
 .modal .panel{max-width:760px;line-height:1.9}
 .modal h4{color:var(--gold2);margin:14px 0 4px}
 .crown{font-size:60px;text-align:center}
+.clock{background:#00000033;border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.clock.low{background:#ff6b7d33;color:#ffd0d6;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -165,7 +168,7 @@ const rnd=()=>Math.random().toString(36).slice(2,10);
 const SRV=(()=>{const q=new URLSearchParams(location.search).get('srv');if(!q)return {};const [h,pt]=q.split(':');return {host:h,port:+pt||9000,path:'/',secure:false}})();
 
 let peer=null,isHost=false,myName='',myCode='',myToken=rnd(),hostConn=null,V=null,G=null,status='',joined=false,wantJoin=false,lastPong=Date.now();
-let sel=[],selKey='',chaosSel='',showRules=false;
+let sel=[],selKey='',chaosSel='',showRules=false,armed='',armedT=null,recvAt=Date.now();
 const conns={},seen={},ui={};
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
@@ -198,7 +201,7 @@ function hostPeer(code,onOpen,tries){
 function createRoom(){
   isHost=true;myCode=makeCode();msg('عم نفتح الغرفة...');
   hostPeer(myCode,()=>{
-    if(!G){G={code:myCode,phase:'lobby',per:2,players:[],round:0,total:0,order:[],dw:[],uw:[],db:[],log:[],subs:{},kingUsed:{},wasta:{},rc:{},king:null};addPlayer(myName,myToken)}
+    if(!G){G={code:myCode,phase:'lobby',per:2,timer:90,players:[],round:0,total:0,order:[],dw:[],uw:[],db:[],log:[],subs:{},kingUsed:{},wasta:{},rc:{},king:null};addPlayer(myName,myToken)}
     status='';saveMe('host');push();
   });
 }
@@ -241,7 +244,7 @@ function push(){
   if(!G)return;
   try{localStorage.setItem('dz-game',JSON.stringify({G,name:myName,ts:Date.now()}))}catch(e){}
   G.players.forEach(p=>{
-    if(p.name===myName){V=view(p.name);return}
+    if(p.name===myName){V=view(p.name);recvAt=Date.now();return}
     const c=conns[p.name];if(c&&c.open){try{c.send({t:'view',v:view(p.name)})}catch(e){}}
   });
   render();
@@ -272,7 +275,7 @@ function connect(){
   c.on('open',()=>{c.send({t:'join',name:myName,token:myToken});lastPong=Date.now()});
   c.on('data',d=>{
     if(c!==hostConn||!d)return;lastPong=Date.now();
-    if(d.t==='view'){V=d.v;if(!joined){joined=true;saveMe('guest')}status='';render()}
+    if(d.t==='view'){V=d.v;recvAt=Date.now();if(!joined){joined=true;saveMe('guest')}status='';render()}
     else if(d.t==='err'){toast(d.m);if(d.fatal){V=null;joined=false;wantJoin=false;sessionStorage.removeItem('dz-me');status=d.m;render()}}
   });
   c.on('close',()=>{if(c===hostConn&&joined){status='انقطع الاتصال، عم نعيد المحاولة...';render()}});
@@ -319,13 +322,19 @@ function newRound(){
   Object.values(G.wasta||{}).forEach(a=>G.uw.push(...a));
   G.special=null;G.black=drawB();G.subs={};G.answers=null;G.win=null;G.rc={};
   G.alliance=null;G.bet=null;G.wasta={};G.roundPts=null;G.kingNote=null;G.pick=null;G.votes={};G.objector=null;G.tied=null;
-  G.phase='play';
+  G.phase='play';G.deadline=G.timer?Date.now()+G.timer*1000:null;
 }
+function timeUp(){
+  G.deadline=null;
+  if(Object.keys(G.subs).length){log('⏰ خلص الوقت! منكمّل بالإجابات اللي وصلت');afterSubmit(true)}
+  else{log('⏰ خلص الوقت وما حدا سلّم، الجولة انتخطّت');nextRound()}
+}
+setInterval(()=>{if(isHost&&G&&G.phase==='play'&&G.deadline&&Date.now()>=G.deadline){timeUp();push()}},1000);
 function kingTargets(){return (G.answers||[]).map(a=>a.n).filter(x=>x!==G.king&&!inDeal(x))}
 function afterSubmit(force){
   const sub=submitters(),done=sub.filter(x=>G.subs[x]);
   if(!done.length)return;if(!force&&done.length<sub.length)return;
-  G.answers=sh(done.map(x=>({n:x,cards:G.subs[x].slice(),extra:[]})));
+  G.answers=sh(done.map(x=>({n:x,cards:G.subs[x].slice(),extra:[]})));G.deadline=null;
   const k=G.king;
   G.phase=(!G.special&&k&&done.includes(k)&&!G.kingUsed[k]&&kingTargets().length)?'king':'judge';
 }
@@ -443,6 +452,10 @@ function act(n,d){
   const p=P(n);if(!p)return null;const a=d.a,host=n===myName;
   if(host){
     if(a==='per'&&G.phase==='lobby'){G.per=[2,3,4].includes(+d.v)?+d.v:2;return null}
+    if(a==='tmr'&&G.phase==='lobby'){G.timer=[0,45,60,90,120,180].includes(+d.v)?+d.v:90;return null}
+    if(a==='endgame'&&!['lobby','end'].includes(G.phase)){G.pendingDuel=null;G.deadline=null;G.phase='end';log('🏁 المضيف أنهى اللعبة');return null}
+    if(a==='skip'&&['play','king','judge','confirm','vote','tiebreak'].includes(G.phase)){log('⏭️ المضيف تخطّى الجولة بدون نقاط');nextRound();return null}
+    if(a==='more'&&G.phase==='play'&&G.deadline){G.deadline+=30000;log('⏰ المضيف زاد 30 ثانية');return null}
     if(a==='kick'&&G.phase==='lobby'&&d.who!==myName){G.players=G.players.filter(x=>x.name!==d.who);if(conns[d.who]){try{conns[d.who].send({t:'err',m:'المضيف شالك من الغرفة',fatal:true})}catch(e){}}return null}
     if(a==='start'&&G.phase==='lobby'){if(G.players.length<4)return 'لازم 4 لاعبين على الأقل';if(G.players.length>8)return 'الحد الأقصى 8';startGame();return null}
     if(a==='again'&&G.phase==='end'){G.phase='lobby';G.king=null;G.log=[];G.players.forEach(x=>{x.score=0;x.chaos=[]});return null}
@@ -506,7 +519,7 @@ function act(n,d){
 function view(n){
   const me=P(n)||{hand:[],chaos:[]},live=!['lobby','end'].includes(G.phase),showAns=['judge','confirm','vote','tiebreak','result'].includes(G.phase);
   const myAns=G.answers?G.answers.findIndex(a=>a.n===n):-1;
-  return{code:G.code,phase:G.phase,per:G.per,round:G.round+1,total:G.total,host:myName,
+  return{code:G.code,phase:G.phase,per:G.per,timer:G.timer||0,left:(G.phase==='play'&&G.deadline)?Math.max(0,G.deadline-Date.now()):null,round:G.round+1,total:G.total,host:myName,
     players:G.players.map(p=>({name:p.name,score:p.score,chaos:p.chaos.slice(),on:p.on,done:!!(G.subs&&G.subs[p.name]),voted:G.votes&&G.votes[p.name]!==undefined})),
     king:G.king,kingUsed:G.king?!!G.kingUsed[G.king]:false,
     judge:live?judgeName():null,subm:live?submitters():[],black:G.black||'',
@@ -533,6 +546,7 @@ function rulesModal(){
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">📜 قواعد مملكة ضحكان</h3><button class="btn sm" data-a="rules-close">✕</button></div>
   <h4>الفكرة</h4>بمملكة ضحكان، المهرّجين هنّي اللي بيجيبوا الأخبار. أضحك مهرّج بيجمع نقاط وبياخد تاج الضحك، والباقي بيتآمروا ليشلحوه ياه.
   <h4>الجولة</h4>بكل جولة في بطاقة سودا (خبر ناقص). كل لاعب، إلا الحكم، بيختار بطاقة بيضا (أو بطاقتين بالترتيب إذا في فراغين). الحكم بيشوف الإجابات بدون أسماء، بيقراها بصوت عالي بالمكالمة، وبيختار الأضحك. الرابح +1. وممكن الحكم يقرّر إنه ولا إجابة مضحكة.
+  <h4>⏰ الوقت</h4>المضيف بيحدّد وقت الإجابة قبل البداية. لما يخلص الوقت، الجولة بتكمّل بالإجابات اللي وصلت. وإذا ما حدا سلّم، الجولة بتتخطّى.
   <h4>الاعتراض</h4>بعد ما الحكم يختار، أي لاعب بيقدر يكبس "أعترض"، فبيصير تصويت. اختيار الحكم بينحسب صوت، وما حدا بيصوّت لإجابته.
   <h4>الحكم وعدد الجولات</h4>الحكم بيتبدّل كل جولة بالدور. اللعبة بتخلص لما كل لاعب يحكم مرتين (أو 3 أو 4 حسب ما بيختار المضيف). يعني 5 لاعبين = 10 جولات.
   <h4>👑 الملك (مهرّج البلاط)</h4>أول واحد بيوصل لنقطتين بيصير الملك. التاج بينتقل لأي حدا بيتجاوز الملك بنقطة، وبالتعادل بيضل مع الملك. إذا الملك كان حكم وحدا تجاوزه، الجولة الجاية مواجهة بينهم والرابح بياخد التاج.<br>قوّة الملك (مرة وحدة بس طول اللعبة): بعد ما الكل يسلّم، بيبدّل بطاقة من إجابة لاعب ببطاقة عشوائية بدون ما يشوفها. ما بيقدر يستعملها على حدا داخل بتحالف أو رهان أو انقلاب.<br><b>بآخر اللعبة: اللي معه التاج بيربح.</b>
@@ -551,6 +565,13 @@ function board(){
   else if(V.phase!=='lobby')h+=`<p class="muted">لسا ما في ملك. أول واحد بيوصل لنقطتين بياخد التاج.</p>`;
   if(isHost&&V.phase!=='lobby')h+=`<p class="muted" style="font-size:12px">إنت المضيف: −/+ و👑 للتعديل اليدوي إذا لزم.</p>`;
   h+='</div>';
+  if(isHost&&!['lobby','end'].includes(V.phase)){
+    const others=V.players.filter(p=>p.name!==myName),allOff=others.length&&others.every(p=>!p.on);
+    h+=`<div class="panel"><h3>🎛️ تحكّم المضيف</h3>${allOff?'<p class="err" style="font-size:14px">كل اللاعبين مفصولين حالياً.</p>':''}<div class="row">`+
+      (V.phase==='play'&&V.left!=null?`<button class="btn sm" data-a="more">⏰ +30 ثانية</button>`:'')+
+      (V.phase!=='result'?`<button class="btn sm" data-a="skip">${armed==='skip'?'أكيد؟ اكبس كمان مرة':'⏭️ تخطّي الجولة'}</button>`:'')+
+      `<button class="btn sm red" data-a="endgame">${armed==='endgame'?'أكيد؟ اكبس كمان مرة':'🏁 إنهاء اللعبة'}</button></div></div>`;
+  }
   if(V.log&&V.log.length)h+='<div class="panel"><h3>📜 سجلّ المملكة</h3><div class="log">'+V.log.map(esc).join('<br>')+'</div></div>';
   return h;
 }
@@ -584,8 +605,8 @@ function render(){
     M+=`<div class="panel center"><p class="muted">كود الغرفة</p><div class="code">${esc(V.code)}</div><p class="muted">ابعت هالكود لفريقك بشات Teams</p></div><div class="panel"><h3>المهرّجين (${V.players.length}/8)</h3>`;
     V.players.forEach(p=>{M+=`<div class="pl"><span><span class="dot${p.on?'':' off'}"></span>${esc(p.name)}${p.name===V.host?' <span class="tag">مضيف</span>':''}</span>${isHost&&p.name!==me?`<button class="btn sm red" data-a="kick" data-n="${esc(p.name)}">شيل</button>`:''}</div>`});
     M+='</div>';
-    if(isHost)M+=`<div class="panel"><div class="row">كل لاعب بيحكم <select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select> مرات · المجموع <b style="color:var(--gold2)">${V.players.length*V.per}</b> جولة</div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>`;
-    else M+=`<div class="panel muted">استنى المضيف يبلّش اللعبة... وخلال الانتظار اقرأ 📜 القواعد.</div>`;
+    if(isHost)M+=`<div class="panel"><div class="row">كل لاعب بيحكم <select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select> مرات · المجموع <b style="color:var(--gold2)">${V.players.length*V.per}</b> جولة</div><div class="row" style="margin-top:10px">⏰ وقت الإجابة <select id="tmr">${[[0,'بدون وقت'],[45,'45 ثانية'],[60,'دقيقة'],[90,'دقيقة ونص'],[120,'دقيقتين'],[180,'3 دقايق']].map(([x,l])=>`<option value="${x}"${V.timer===x?' selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>`;
+    else M+=`<div class="panel muted">استنى المضيف يبلّش اللعبة... وخلال الانتظار اقرأ 📜 القواعد.<br>⏰ وقت الإجابة: ${V.timer?V.timer+' ثانية':'بدون وقت'}</div>`;
     app.innerHTML=h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():'');return;
   }
   if(V.phase==='end'){
@@ -601,7 +622,7 @@ function render(){
   let bn='',you=false;
   if(sp)bn=(sp.type==='coup'?'⚔️ انقلاب! ':'⚔️ مواجهة على التاج: ')+esc(sp.pair.join(' ضد '))+' · الحكم: '+esc(V.judge);
   else bn=`الجولة ${V.round} من ${V.total} · الحكم: ${esc(V.judge)}`;
-  M+=`<div class="banner">${bn}</div>`;
+  M+=`<div class="banner row" style="justify-content:space-between"><span>${bn}</span>${V.phase==='play'&&V.left!=null?`<span id="clock" class="clock">⏰ <b>--</b></span>`:''}</div>`;
   if(V.alliance)M+=`<div class="note">🤝 تحالف بين <b>${esc(V.alliance.a)}</b> و<b>${esc(V.alliance.b)}</b>${V.alliance.traitor?' · 🗡️ <b>'+esc(V.alliance.traitor)+'</b> أعلن الخيانة!':''}</div>`;
   if(V.bet)M+=`<div class="note">🎲 <b>${esc(V.bet)}</b> راهن إنه رح يربح هالجولة</div>`;
   if(V.kingNote)M+=`<div class="note">👑 الملك بدّل وحدة من بطاقات إجابتك. صارت: <b>${esc(V.kingNote)}</b></div>`;
@@ -681,6 +702,7 @@ function render(){
     M+=`<div class="panel"><h3>بطاقاتك</h3><div class="hand">`+V.hand.map(c=>`<div class="wcard${used.includes(c)?' used':''}" style="cursor:default">${esc(c)}</div>`).join('')+`</div></div>`;
   }
   app.innerHTML=h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():'');
+  tick();
 }
 
 app.addEventListener('click',e=>{
@@ -702,11 +724,19 @@ app.addEventListener('click',e=>{
   if(a==='adj'){send('adj',{who:b.dataset.n,v:+b.dataset.v});return}
   if(a==='crown'){send('crown',{who:b.dataset.n});return}
   if(a==='kick'){send('kick',{who:b.dataset.n});return}
-  if(['unsub','kskip','next','start','force','again','betray','object','confirm','repick','closevote'].includes(a)){send(a);return}
+  if(a==='skip'||a==='endgame'){if(armed===a){armed='';clearTimeout(armedT);send(a)}else{armed=a;clearTimeout(armedT);armedT=setTimeout(()=>{armed='';render()},4000);render()}return}
+  if(['unsub','kskip','next','start','force','again','betray','object','confirm','repick','closevote','more'].includes(a)){send(a);return}
 });
-app.addEventListener('change',e=>{const t=e.target;if(t.id==='per')send('per',{v:+t.value});else if(['cht','wp','wr'].includes(t.id))ui[t.id]=t.value});
+app.addEventListener('change',e=>{const t=e.target;if(t.id==='per')send('per',{v:+t.value});else if(t.id==='tmr')send('tmr',{v:+t.value});else if(['cht','wp','wr'].includes(t.id))ui[t.id]=t.value});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='nm')myName=t.value;if(t.id==='cd')myCode=t.value.toUpperCase()});
 
+function tick(){
+  const el=document.getElementById('clock');if(!el||!V||V.left==null)return;
+  const s=Math.max(0,Math.ceil((V.left-(Date.now()-recvAt))/1000));
+  el.querySelector('b').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  el.classList.toggle('low',s<=10);
+}
+setInterval(tick,250);
 /* استرجاع تلقائي بعد تحديث الصفحة */
 (function boot(){
   let me=null;try{me=JSON.parse(sessionStorage.getItem('dz-me')||'null')}catch(e){}
