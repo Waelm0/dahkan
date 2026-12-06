@@ -769,7 +769,7 @@ function render(){
     const codeVal=isHost?'':(myCode||(invited?ROOMQ:''));
     h+=`<div class="panel" style="max-width:520px;margin:30px auto"><div class="crown">🃏👑🃏</div>
     ${invited?`<h2 class="center" style="color:var(--gold2);font-family:'Reem Kufi';margin:0 0 10px">🎟️ معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
-    <p>اسمك</p><input id="nm" value="${esc(myName)}" maxlength="20" style="width:100%" placeholder="مثلاً: المهرّج وائل" autocomplete="nickname">
+    <p>اسمك</p><input id="nm" value="${esc(myName)}" maxlength="20" style="width:100%" placeholder="مثلاً: المهرّج أحمد" autocomplete="nickname">
     ${invited?`<input id="cd" type="hidden" value="${esc(codeVal)}"><div class="row" style="margin-top:14px"><button class="btn gold" data-a="join">ادخل اللعبة 🎉</button></div>
       <hr style="border-color:#ffffff18;margin:18px 0"><button class="btn sm" data-a="create">أو افتح غرفة جديدة إلك</button>`
     :`<div class="row" style="margin-top:14px"><button class="btn gold" data-a="create">افتح غرفة جديدة</button></div>
