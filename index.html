@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مملكة ضحكان 👑</title>
+<title>ملك الضحك · مهرّج البلاط</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>👑</text></svg>">
 <meta name="description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
-<meta property="og:title" content="مملكة ضحكان 👑">
+<meta property="og:title" content="ملك الضحك · مهرّج البلاط">
 <meta property="og:description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
 <meta property="og:image" content="https://waelm0.github.io/dahkan/og.png">
 <meta property="og:url" content="https://waelm0.github.io/dahkan/">
@@ -43,8 +43,8 @@ button,input,select{font:inherit}
 .logo small{font-family:Tajawal;font-size:13px;color:var(--muted);display:block;letter-spacing:0}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
 .chip b{color:var(--gold2);letter-spacing:3px}
-.layout{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:960px){.layout{grid-template-columns:1fr 320px}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 320px}}
 .panel{background:linear-gradient(180deg,var(--bg2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px #00000033}
 .panel h3{margin:0 0 10px;font-size:17px;color:var(--gold2)}
 .muted{color:var(--muted);font-size:14px}
@@ -83,8 +83,24 @@ select option{background:#2c1640}
 .ch b{display:block;color:var(--gold2);margin-bottom:4px}
 .ch span{font-size:12.5px;color:var(--muted);line-height:1.5;display:block}
 .ch.sel{border-color:var(--gold);background:#e9b9491a}
-.ch:disabled{opacity:.35;cursor:not-allowed}
-.ch .who{color:var(--bad);font-size:12px}
+.ch:disabled{background:#0002;cursor:not-allowed}
+.ch:disabled b,.ch:disabled span{color:var(--muted)}
+.ch .who,.ch:disabled .who{color:#ffb2bf;font-size:12px}
+.chaos-group+ .chaos-group{margin-top:16px}
+.chaos-group h4{margin:0 0 8px;color:var(--gold2)}
+.ch.ready,.censor.ready{border:2px solid var(--gold);box-shadow:0 0 16px #e9b94945}
+.censor{width:100%}
+.censor p{margin:4px 0 0}
+.censor .pl{flex-wrap:wrap}
+.wcard.fresh{border-color:#32715a;box-shadow:0 0 0 2px #4cc38a99,0 4px 0 #d9cdb4}
+.wcard.fresh.sel{border-color:var(--gold);box-shadow:0 0 0 3px #e9b94966,0 4px 0 #d9cdb4}
+.card-change{display:block;color:#245c46;font-size:12px;margin:0 0 4px}
+.blank.changed{border:2px solid var(--ok);border-radius:6px}
+.blank.changed small{color:#b9f5d6;margin-inline-start:5px}
+@media(max-width:420px){.hand,.chaos{grid-template-columns:repeat(2,minmax(0,1fr))}.bcard{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){
+  .answers.anim .ans,#crownfx div,.clock.low{animation:none}
+}
 .pl{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #ffffff12}
 .pl:first-of-type{border-top:0}
 .pl .nm{font-weight:700}
@@ -121,7 +137,6 @@ textarea{font:inherit;background:#0000002e;color:#fff;border:1px solid var(--lin
 .hist{display:grid;gap:10px}
 .hist .who{color:var(--gold2);font-weight:700;padding:4px 8px 0}
 .teamtag{display:inline-block;font-size:12px;background:#e9b94922;color:var(--gold2);border-radius:6px;padding:1px 8px;margin-bottom:6px}
-.chhead{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;background:none;border:0;color:inherit;padding:0;text-align:right}
 .submitbar{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,transparent,var(--panel) 35%);padding:14px 0 4px;margin-top:4px;pointer-events:none}
 .submitbar>*{pointer-events:auto}
 .clock{background:#00000033;border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
@@ -131,7 +146,7 @@ textarea{font:inherit;background:#0000002e;color:#fff;border:1px solid var(--lin
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 <script>
 /* =====================================================================
    البطاقات — لإضافة بطاقات جديدة: ضيفوها هون.
@@ -254,15 +269,16 @@ const W=[
 /* ===================================================================== */
 
 const CH={
- 'تحالف / خيانة':{t:true,d:'اختار حليف للجولة. إذا ربحت إجابة وحدة منكم: صاحبها +2 والتاني +1. وأي واحد فيكم بيقدر يخون قبل ما الحكم يختار.'},
- 'رهان':{d:'راهن إنك رح تربح هالجولة: إذا ربحت +2 بدل +1، وإذا خسرت −1.'},
- 'انقلاب':{d:'الجولة بتصير مواجهة بينك وبين الملك بس. إذا ربحت: +2 والتاج. إذا خسرت: −1.'},
+ 'تحالف / خيانة':{challenge:true,t:true,d:'ابعث دعوة لحليف. إذا وافق وربحت إجابة منكم، صاحبها +2 وحليفه +1. أول حليف بيعلن الخيانة بعد التسليم بيغيّر توزيع النقاط.'},
+ 'رهان':{challenge:true,d:'راهن إنك رح تربح هالجولة: إذا ربحت +2 بدل +1، وإذا خسرت −1.'},
+ 'مبارزة':{challenge:true,d:'إذا كنت متعادل مع مهرّج البلاط أو متأخّر عنه بنقطة، واجهه بدل الجولة. إذا ربحت بتاخد نقطتين، وإذا خسرّت بتنخصم نقطة.'},
  'فرصة جديدة':{d:'بدّل كل بطاقاتك العشرة ببطاقات جديدة من الرزمة.'},
- 'واسطة':{d:'اسحب 3 بطاقات، اختار وحدة منهم وبدّلها بوحدة من إيدك.'},
- 'تبادل بطاقة':{t:true,d:'بتتبادل بطاقة عشوائية من إيدك مع بطاقة عشوائية من إيد لاعب تاني.'}
+ 'واسطة':{d:'اسحب 3 بطاقات، اختار وحدة وبدّلها بوحدة من إيدك. الباقي بيرجع للرزمة.'},
+ 'تبادل بطاقة':{t:true,d:'بتتبادل بطاقة عشوائية من إيدك مع بطاقة عشوائية من إيد لاعب تاني عم يشارك بالجولة.'}
 };
 const CHN=Object.keys(CH);
-const PREFIX='mamlakat-dahkan-v2-';
+const CENSOR_SECONDS=8;
+const PREFIX='mamlakat-dahkan-v3-';
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -272,7 +288,7 @@ const SRV=(()=>{const q=new URLSearchParams(location.search).get('srv');if(!q)re
 
 let peer=null,isHost=false,myName='',myCode='',myToken=rnd(),hostConn=null,V=null,G=null,status='',joined=false,wantJoin=false,lastPong=Date.now();
 let sel=[],selKey='',chaosSel='',showRules=false,armed='',armedT=null,recvAt=Date.now();
-let chaosOpen=(()=>{try{return matchMedia('(min-width:700px)').matches}catch(e){return true}})(),lastKingSeen,lastAnsKey='',lastSpotKey='';
+let lastKingSeen,lastAnsKey='',lastSpotKey='',lastEvent=0,lastEventRoom='',censorFocused=false;
 let customText=(()=>{try{return localStorage.getItem('dz-custom')||''}catch(e){return ''}})();
 const ROOMQ=((new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));
 function rememberName(n){try{localStorage.setItem('dz-name',n)}catch(e){}}
@@ -328,6 +344,9 @@ function resumeHost(){
   let s=null;try{s=JSON.parse(localStorage.getItem('dz-game')||'null')}catch(e){}
   if(!s||!s.G){sessionStorage.removeItem('dz-me');render();return}
   G=s.G;myName=s.name;myCode=G.code;isHost=true;
+  G.players.forEach(p=>{p.chaos=p.chaos.map(c=>c==='انقلاب'?'مبارزة':c)});
+  if(G.rc&&G.rc['انقلاب']){G.rc['مبارزة']=G.rc['انقلاب'];delete G.rc['انقلاب']}
+  if(G.phase==='king'&&!G.censorUntil)G.censorUntil=Date.now()+CENSOR_SECONDS*1000;
   G.players.forEach(p=>{if(p.name!==myName)p.on=false});
   saveMe('host');V=view(myName);status='عم نسترجع الغرفة...';render();
   hostPeer(myCode,()=>{status='';push();toast('رجعت الغرفة '+myCode+'. اللاعبين رح يرجعوا لحالهم.')});
@@ -448,7 +467,14 @@ function newRoom(){const n=myName;leaveRoom();myName=n;setTimeout(createRoom,500
 /* ========================= منطق اللعبة (عند المضيف) ========================= */
 const P=n=>G.players.find(p=>p.name===n);
 function addPlayer(n,tok){G.players.push({name:n,token:tok,score:0,hand:[],chaos:[],on:true})}
-function log(m){G.log.unshift(m);G.log=G.log.slice(0,14)}
+function log(m,announce=false){
+  G.log.unshift(m);G.log=G.log.slice(0,14);
+  if(announce){
+    const id=(G.eventId||0)+1;
+    G.eventId=id;
+    G.events=[...(G.events||[]),{id,m}].slice(-5);
+  }
+}
 function drawW(){if(!G.dw.length){if(!G.uw.length){G.extraN=(G.extraN||0)+1;return '🃏 بطاقة جوكر #'+G.extraN}G.dw=sh(G.uw);G.uw=[];log('🔄 انخلطت البطاقات البيضاء المستعملة من جديد')}return G.dw.pop()}
 function drawB(){if(!G.db.length){G.db=sh(G.allB||B);G.usedB=[]}const b=G.db.pop();(G.usedB=G.usedB||[]).push(b);return b}
 function judgeName(){return G.special?G.special.judge:(G.sched?G.sched[Math.min(G.round,G.sched.length-1)]:G.order[G.round%G.order.length])}
@@ -461,11 +487,17 @@ function lateJoin(p){
   for(let i=0;i<G.per;i++)slots.add(Math.min(tot-1,Math.floor((i+0.5)*tot/G.per)));
   const out=[];let k=0;for(let j=0;j<tot;j++)out.push(slots.has(j)?p.name:rest[k++]);
   G.sched=G.sched.slice(0,G.round+1).concat(out);G.total=G.sched.length;
-  log('👋 '+p.name+' انضم للعبة! رح يحكم '+G.per+' مرات، والمجموع صار '+G.total+' جولة');
+  log('👋 '+p.name+' انضم للعبة! رح يكون الملك '+G.per+' مرات، والمجموع صار '+G.total+' جولة');
 }
 function submitters(){if(G.special)return G.special.pair.slice();const j=judgeName();return G.order.filter(n=>n!==j)}
-function refill(p){while(p.hand.length<10)p.hand.push(drawW())}
-const inDeal=x=>!!((G.alliance&&(G.alliance.a===x||G.alliance.b===x))||G.bet===x);
+function noteHand(p,cards,label){
+  p.fresh=[...(p.fresh||[]).filter(x=>p.hand.includes(x.c)&&!cards.includes(x.c)),...cards.map(c=>({c,label}))];
+}
+function refill(p,label){
+  const cards=[];
+  while(p.hand.length<10){const c=drawW();p.hand.push(c);cards.push(c)}
+  if(label&&cards.length)noteHand(p,cards,label);
+}
 function judgeOrHost(n){const j=judgeName();return n===j||(n===myName&&!(P(j)&&P(j).on))}
 
 function startGame(){
@@ -477,16 +509,16 @@ function startGame(){
   G.usedB=(G.usedB||[]).filter(b=>G.allB.includes(b));
   let pool=G.allB.filter(b=>!G.usedB.includes(b));if(pool.length<G.total+2){G.usedB=[];pool=G.allB}
   G.db=sh(pool);
-  G.players.forEach(p=>{p.score=0;p.hand=[];p.chaos=[];refill(p)});
-  G.king=null;G.kingUsed={};G.pendingDuel=null;G.log=[];G.st={};G.hist=[];names.forEach(ST);
+  G.players.forEach(p=>{p.score=0;p.hand=[];p.chaos=[];p.fresh=[];refill(p)});
+  G.king=null;G.kingUsed={};G.pendingDuel=null;G.log=[];G.events=[];G.st={};G.hist=[];names.forEach(ST);
   newRound();
   if((G.cb||[]).length||(G.cw||[]).length)log('⭐ بطاقات فريقكم دخلت اللعبة: '+(G.cb||[]).length+' سودا و'+(G.cw||[]).length+' بيضا');
-  log('🎬 بلّشت اللعبة! '+G.total+' جولة. أول حكم: '+judgeName());
+  log('👑 بلّشت اللعبة! '+G.total+' جولة. أول ملك: '+judgeName(),true);
 }
 function newRound(){
-  Object.values(G.wasta||{}).forEach(a=>G.uw.push(...a));
+  Object.values(G.wasta||{}).forEach(a=>{G.dw=sh(G.dw.concat(a))});
   G.special=null;G.black=drawB();G.subs={};G.answers=null;G.win=null;G.rc={};
-  G.alliance=null;G.bet=null;G.wasta={};G.roundPts=null;G.kingNote=null;G.pick=null;G.votes={};G.objector=null;G.tied=null;G.spot=null;
+  G.alliance=null;G.offer=null;G.bet=null;G.wasta={};G.censorUntil=null;G.betrayClosed=false;G.roundPts=null;G.kingNote=null;G.pick=null;G.votes={};G.objector=null;G.tied=null;G.spot=null;
   G.phase='play';G.deadline=G.timer?Date.now()+G.timer*1000:null;
 }
 function timeUp(){
@@ -494,20 +526,53 @@ function timeUp(){
   if(Object.keys(G.subs).length){log('⏰ خلص الوقت! منكمّل بالإجابات اللي وصلت');afterSubmit(true)}
   else{log('⏰ خلص الوقت وما حدا سلّم، الجولة انتخطّت');nextRound()}
 }
-setInterval(()=>{if(isHost&&G&&G.phase==='play'&&G.deadline&&Date.now()>=G.deadline){timeUp();push()}},1000);
-function kingTargets(){return (G.answers||[]).map(a=>a.n).filter(x=>x!==G.king&&!inDeal(x))}
+setInterval(()=>{
+  if(!isHost||!G)return;
+  if(G.phase==='play'&&G.deadline&&Date.now()>=G.deadline){timeUp();push()}
+  else if(G.phase==='king'&&Date.now()>=G.censorUntil){reveal();push()}
+},250);
+function kingTargets(){
+  return submitters().filter(x=>x!==G.king&&G.subs[x]);
+}
+function censorStatus(){
+  if(G.kingUsed[G.king])return 'استُخدم';
+  if(judgeName()===G.king)return 'إنت الملك بهالجولة';
+  if(G.special)return 'متاح بالجولات العادية فقط';
+  if(Object.keys(G.rc).length)return 'في بطاقة فوضى مفعّلة';
+  if(!['play','king'].includes(G.phase))return 'انتهت مرحلة اختيار الإجابات';
+  if(G.phase==='king'&&Date.now()>=G.censorUntil)return 'انتهت مهلة الرقابة';
+  if(!kingTargets().length)return 'لسا ما سلّم لاعب تاني إجابته';
+  return '';
+}
+function reveal(){
+  const note=G.kingNote;
+  G.answers=sh(submitters().filter(x=>G.subs[x]).map(n=>{
+    const cards=G.subs[n].slice(),extra=[];
+    if(note?.target===n&&note.slot!=null){cards[note.slot]=note.card;extra.push(note.card)}
+    return {n,cards,extra};
+  }));
+  G.censorUntil=null;
+  if(G.special){
+    const vs=voters();
+    if(G.answers.length===1){finalize(0);return}
+    if(!vs.length){finalize(-1);return}
+    G.phase='vote';return;
+  }
+  G.phase='judge';
+}
 function afterSubmit(force){
   const sub=submitters(),done=sub.filter(x=>G.subs[x]);
-  if(!done.length)return;if(!force&&done.length<sub.length)return;
-  G.answers=sh(done.map(x=>({n:x,cards:G.subs[x].slice(),extra:[]})));G.deadline=null;G.spot=null;
-  const k=G.king;
-  G.phase=(!G.special&&k&&done.includes(k)&&!G.kingUsed[k]&&kingTargets().length)?'king':'judge';
+  if(!done.length||(!force&&done.length<sub.length))return;
+  G.offer=null;G.deadline=null;G.spot=null;
+  if(G.king&&P(G.king)?.on&&!censorStatus()){
+    G.phase='king';G.censorUntil=Date.now()+CENSOR_SECONDS*1000;
+  }else reveal();
 }
 function checkKing(gainers,before){
   const ps=G.players;
   if(!G.king){
     const c=ps.filter(p=>p.score>=2).sort((a,b)=>b.score-a.score);
-    if(c.length){const top=c[0].score;const pick=c.find(p=>p.score===top&&gainers.includes(p.name))||c[0];G.king=pick.name;log('👑 '+pick.name+' صار مهرّج البلاط!')}
+    if(c.length){const top=c[0].score;const pick=c.find(p=>p.score===top&&gainers.includes(p.name))||c[0];G.king=pick.name;log('🃏 '+pick.name+' صار مهرّج البلاط!',true)}
     return;
   }
   const k=P(G.king);if(!k)return;
@@ -515,18 +580,19 @@ function checkKing(gainers,before){
   const over=ps.filter(p=>p.name!==G.king&&p.score>k.score&&(!before||gainers.includes(p.name)||before[p.name]<=kb)).sort((a,b)=>b.score-a.score||(gainers.includes(b.name)-gainers.includes(a.name)));
   if(!over.length)return;
   const ch=over[0].name;
-  if(judgeName()===G.king&&!G.special){G.pendingDuel=[G.king,ch];log('⚔️ الملك كان حكم و'+ch+' تجاوزه. الجولة الجاية مواجهة ثنائية بينهم على التاج')}
-  else{log('👑 '+ch+' أخد التاج من '+G.king);G.king=ch}
+  if(judgeName()===G.king&&!G.special){G.pendingDuel=[G.king,ch];log('⚔️ '+ch+' تجاوز مهرّج البلاط خلال دوره كملك. الجولة الجاية مواجهة على التاج.',true)}
+  else{log('🃏 '+ch+' صار مهرّج البلاط وأخد التاج من '+G.king,true);G.king=ch}
 }
 function scoreRound(win){
   G.win=win;const pts={},sp=G.special,before={};G.players.forEach(p=>before[p.name]=p.score);
   if(sp&&sp.type==='coup'){
-    const c=sp.pair[0];
-    if(win===c){pts[c]=2;G.king=c;ST(c).cp++;log('⚔️ '+c+' نجح بالانقلاب وأخد التاج!')}
-    else{pts[c]=-1;log('⚔️ فشل الانقلاب، '+c+' خسر نقطة')}
+    const [challenger,holder]=sp.pair;
+    if(win===challenger){pts[challenger]=2;log('⚔️ '+challenger+' ربح المبارزة!',true)}
+    else if(win===holder){pts[challenger]=-1;log('⚔️ '+holder+' ربح المبارزة، و'+challenger+' خسر نقطة',true)}
+    else log('⚔️ المبارزة بلا فائز',true);
   }else if(sp&&sp.type==='duel'){
-    if(win){if(win!==G.king)log('👑 '+win+' ربح المواجهة وصار مهرّج البلاط');else log('👑 '+win+' دافع عن تاجه!');G.king=win}
-    else log('المواجهة بلا فائز، التاج بيضل مع '+G.king);
+    if(win){pts[win]=1;G.king=win;log('🃏 '+win+' ربح مواجهة التاج وصار مهرّج البلاط',true)}
+    else log('⚔️ المواجهة بلا فائز، التاج بيضل مع '+G.king,true);
   }else{
     if(win)pts[win]=1;
     const A=G.alliance;
@@ -541,79 +607,110 @@ function scoreRound(win){
   Object.entries(pts).forEach(([k,v])=>{const p=P(k);if(p)p.score+=v});
   G.roundPts=pts;
   if(win&&!(sp&&sp.type==='duel')){ST(win).w++;const a=G.answers.find(x=>x.n===win);if(a){G.hist=G.hist||[];G.hist.push({b:G.black,c:a.cards.slice(),n:win})}}
-  if(!sp)checkKing(Object.keys(pts).filter(k=>pts[k]>0),before);
+  if(!sp||sp.type==='coup')checkKing(Object.keys(pts).filter(k=>pts[k]>0),before);
   G.phase='result';
 }
 function finalize(i){scoreRound(i>=0&&G.answers[i]?G.answers[i].n:null)}
-function voters(){const j=judgeName();return G.players.filter(p=>p.name!==j&&p.on).map(p=>p.name)}
+function canVote(n){
+  if(G.special)return !G.special.pair.includes(n);
+  return n!==judgeName()&&G.answers.some(a=>a.n!==n);
+}
+function voters(){return G.players.filter(p=>p.on&&canVote(p.name)).map(p=>p.name)}
 function closeVote(){
   const cnt=G.answers.map(()=>0);
   Object.values(G.votes).forEach(i=>{if(cnt[i]!==undefined)cnt[i]++});
-  if(G.pick>=0)cnt[G.pick]++;
-  const mx=Math.max(...cnt);
-  if(mx===0){finalize(G.pick);return}
+  const mx=Math.max(0,...cnt);
   const tied=cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
   log('🗳️ نتيجة التصويت: '+cnt.map((c,i)=>'إجابة '+(i+1)+': '+c).join('، '));
-  if(tied.length===1)finalize(tied[0]);
-  else if(tied.includes(G.pick)){log('تعادل، واختيار الحكم بيحسم');finalize(G.pick)}
-  else{G.tied=tied;G.phase='tiebreak';log('تعادل بالتصويت، الحكم بيحسم بين الإجابات المتعادلة')}
+  if(mx&&tied.length===1)finalize(tied[0]);
+  else{log(mx?'⚖️ تعادل بالتصويت، الجولة بلا فائز':'ما وصل أي صوت، الجولة بلا فائز',true);finalize(-1)}
 }
 function nextRound(){
-  const sp=G.special;
-  Object.keys(G.subs).forEach(n=>{const p=P(n);if(!p)return;G.subs[n].forEach(c=>{const i=p.hand.indexOf(c);if(i>=0){p.hand.splice(i,1);G.uw.push(c)}})});
-  (G.answers||[]).forEach(a=>G.uw.push(...a.extra));
-  G.players.forEach(refill);
+  const sp=G.special,j=judgeName(),note=G.kingNote;
+  G.players.forEach(p=>{
+    if(p.name!==j)p.fresh=[];
+    (G.subs[p.name]||[]).forEach((c,slot)=>{
+      if(note&&note.target===p.name&&note.slot===slot){G.uw.push(note.card);return}
+      const i=p.hand.indexOf(c);
+      if(i>=0){p.hand.splice(i,1);G.uw.push(c)}
+    });
+    refill(p,'بطاقة تعويض');
+    if(note?.target===p.name&&note.slot!=null)noteHand(p,[G.subs[p.name][note.slot]],'رجعت بعد الرقابة');
+  });
+  if(note&&note.slot==null)(G.answers||[]).forEach(a=>G.uw.push(...a.extra));
   if(G.king&&!(sp&&sp.type==='duel'))ST(G.king).kr++;
   if(!(sp&&sp.type==='duel'))G.round++;
   if(G.pendingDuel){
     const pair=G.pendingDuel;G.pendingDuel=null;
     const nxt=G.sched?G.sched[G.round]:G.order[G.round%G.order.length],cand=G.order.filter(x=>!pair.includes(x)),pref=cand.filter(x=>x!==nxt&&(P(x)||{}).on);
     const j=(pref.length?pref:cand)[Math.floor(Math.random()*(pref.length?pref:cand).length)];
-    newRound();G.special={type:'duel',pair,judge:j};log('⚔️ مواجهة على التاج: '+pair.join(' ضد ')+'، والحكم '+j);return;
+    newRound();G.special={type:'duel',pair,judge:j};log('⚔️ مواجهة على التاج: '+pair.join(' ضد ')+' · ملك المواجهة '+j,true);return;
   }
   if(G.round>=G.total){G.phase='end';log('🏁 خلصت اللعبة!');return}
-  newRound();log('— الجولة '+(G.round+1)+': الحكم '+judgeName());
+  newRound();log('👑 الجولة '+(G.round+1)+' · الملك '+judgeName(),true);
+}
+function chaosWhy(p,c){
+  const n=p.name,sub=submitters();
+  if(!Object.hasOwn(CH,c))return 'بطاقة مش معروفة';
+  if(p.chaos.includes(c))return 'استعملتها قبل';
+  if(p.chaos.length>=2)return 'استعملت فرصتي الفوضى';
+  if(Object.keys(G.rc).length)return 'في بطاقة فوضى مفعّلة بهالجولة';
+  if(G.special)return 'الفوضى مغلقة خلال المواجهة';
+  if(G.phase!=='play')return 'مرحلة اختيار الإجابات انتهت';
+  if(!sub.includes(n))return 'الملك ما بيلعب بطاقات فوضى';
+  if(G.subs[n])return 'سلّمت إجابتك';
+  if(c==='تحالف / خيانة'&&G.offer)return 'في دعوة تحالف بانتظار الردّ';
+  if(CH[c].challenge){
+    if(!G.king)return 'لسا ما في مهرّج بلاط';
+    if(judgeName()===G.king)return 'مهرّج البلاط هو الملك بهالجولة';
+  }
+  if(c==='مبارزة'){
+    if(G.king===n)return 'إنت مهرّج البلاط';
+    if(!P(G.king)?.on)return 'مهرّج البلاط غير متصل';
+    const gap=P(G.king).score-p.score;
+    if(gap!==0&&gap!==1)return 'لازم تكون متعادل أو متأخّر بنقطة';
+  }
+  if(CH[c].t&&!chaosTargets(n,c).length)return 'ما في لاعب متاح';
+  return '';
+}
+function chaosTargets(n,c){
+  return submitters().filter(x=>{
+    if(x===n||!P(x)?.on)return false;
+    const locked=G.subs[x]||[];
+    return c==='تحالف / خيانة'?!locked.length:P(x).hand.some(card=>!locked.includes(card));
+  });
+}
+function useChaos(p,c,t){
+  G.offer=null;p.chaos.push(c);G.rc[c]=p.name;
+  log('🃏 '+p.name+' لعب '+c+(t?' مع '+t:''),true);
 }
 function playChaos(p,d){
-  const n=p.name,c=d.card,t=d.target,sub=submitters();
-  if(!CH[c])return 'بطاقة مش معروفة';
-  if(G.special)return 'ما في بطاقات فوضى بجولة المواجهة/الانقلاب';
-  if(!sub.includes(n))return 'الحكم ما بيلعب بطاقات فوضى';
-  if(G.subs[n])return 'العب بطاقة الفوضى قبل ما تسلّم إجابتك (اكبس تراجع أول)';
-  if(G.wasta[n])return 'كمّل الواسطة أول';
-  if(p.chaos.length>=2)return 'استعملت بطاقتي الفوضى تبعك';
-  if(p.chaos.includes(c))return 'لازم البطاقتين يكونوا مختلفين';
-  if(Object.values(G.rc).includes(n))return 'بطاقة فوضى وحدة بس إلك بالجولة';
-  if(G.rc[c])return G.rc[c]+' أخد هالبطاقة بهالجولة';
+  const n=p.name,c=d.card,t=d.target,why=chaosWhy(p,c);
+  if(why)return why;
+  if(CH[c].t&&!chaosTargets(n,c).includes(t))return 'اختار لاعب متاح';
   if(c==='تحالف / خيانة'){
-    if(!t||t===n||!sub.includes(t))return 'الحليف لازم يكون لاعب عم يلعب بهالجولة (مش الحكم)';
-    if(inDeal(n)||inDeal(t))return 'إنت أو حليفك داخلين برهان أو تحالف بهالجولة';
-    G.alliance={a:n,b:t,traitor:null};
-  }else if(c==='رهان'){
-    if(inDeal(n))return 'إنت داخل بتحالف بهالجولة';
+    G.offer={a:n,b:t};
+    return null;
+  }
+  if(c==='رهان'){
     G.bet=n;ST(n).bt++;
-  }else if(c==='انقلاب'){
-    if(!G.king)return 'ما في ملك لسا';
-    if(G.king===n)return 'إنت الملك!';
-    if(!sub.includes(G.king))return 'الملك حكم بهالجولة، ما فيك تعمل انقلاب';
-    if(G.alliance||G.bet)return 'في تحالف أو رهان بهالجولة، الانقلاب ما بيمشي معهم';
+  }else if(c==='مبارزة'){
     G.special={type:'coup',pair:[n,G.king],judge:judgeName()};
     Object.keys(G.subs).forEach(k=>{if(!G.special.pair.includes(k))delete G.subs[k]});
-    Object.keys(G.wasta).forEach(k=>{if(!G.special.pair.includes(k)){G.uw.push(...G.wasta[k]);delete G.wasta[k]}});
+    log('⚔️ مبارزة بين '+n+' ومهرّج البلاط '+G.king,true);
   }else if(c==='فرصة جديدة'){
-    G.uw.push(...p.hand);p.hand=[];refill(p);
+    const old=p.hand;
+    p.hand=[];refill(p,'فرصة جديدة');G.uw.push(...old);
   }else if(c==='واسطة'){
     G.wasta[n]=[drawW(),drawW(),drawW()];
   }else if(c==='تبادل بطاقة'){
-    const q=P(t);if(!q||q===p)return 'اختار لاعب تاني';
-    const lock=G.subs[t]||[];const qi=q.hand.map((x,i)=>i).filter(i=>!lock.includes(q.hand[i]));
-    if(!qi.length)return 'ما في بطاقات متاحة عند '+t;
-    const i=Math.floor(Math.random()*p.hand.length),j=qi[Math.floor(Math.random()*qi.length)];
+    const q=P(t),locked=G.subs[t]||[];
+    const slots=q.hand.map((card,i)=>locked.includes(card)?-1:i).filter(i=>i>=0);
+    const i=Math.floor(Math.random()*p.hand.length),j=slots[Math.floor(Math.random()*slots.length)];
     [p.hand[i],q.hand[j]]=[q.hand[j],p.hand[i]];
+    noteHand(p,[p.hand[i]],'تبادل بطاقة');noteHand(q,[q.hand[j]],'تبادل بطاقة');
   }
-  p.chaos.push(c);G.rc[c]=n;
-  log('🃏 '+n+' لعب: '+c+((c==='تحالف / خيانة'||c==='تبادل بطاقة')?' مع '+t:''));
-  if(c==='انقلاب'){log('⚔️ انقلاب! الجولة صارت بين '+n+' والملك '+G.king);afterSubmit(false)}
+  useChaos(p,c,CH[c].t?t:null);
   return null;
 }
 function act(n,d){
@@ -626,57 +723,79 @@ function act(n,d){
     if(a==='more'&&G.phase==='play'&&G.deadline){G.deadline+=30000;log('⏰ المضيف زاد 30 ثانية');return null}
     if(a==='kick'&&G.phase==='lobby'&&d.who!==myName){G.players=G.players.filter(x=>x.name!==d.who);if(conns[d.who]){try{conns[d.who].send({t:'err',m:'المضيف شالك من الغرفة',fatal:true})}catch(e){}}return null}
     if(a==='start'&&G.phase==='lobby'){if(G.players.length<4)return 'لازم 4 لاعبين على الأقل';if(G.players.length>8)return 'الحد الأقصى 8';if(typeof d.custom==='string'){const c=parseCustom(d.custom);G.cb=c.cb;G.cw=c.cw}startGame();return null}
-    if(a==='again'&&G.phase==='end'){G.phase='lobby';G.king=null;G.log=[];G.players.forEach(x=>{x.score=0;x.chaos=[]});return null}
+    if(a==='again'&&G.phase==='end'){G.phase='lobby';G.king=null;G.log=[];G.events=[];G.players.forEach(x=>{x.score=0;x.chaos=[]});return null}
     if(a==='adj'&&G.phase!=='lobby'){const q=P(d.who);if(q){const before={};G.players.forEach(p=>before[p.name]=p.score);q.score+=d.v>0?1:-1;log('✏️ تعديل يدوي: '+q.name+(d.v>0?' +1':' −1'));checkKing(d.v>0?[q.name]:[],before)}return null}
-    if(a==='crown'&&G.phase!=='lobby'){if(P(d.who)){G.king=d.who;log('👑 التاج صار مع '+d.who+' (يدوي)')}return null}
+    if(a==='crown'&&G.phase!=='lobby'){if(P(d.who)){G.king=d.who;log('🃏 '+d.who+' صار مهرّج البلاط (يدوي)',true)}return null}
     if(a==='force'&&G.phase==='play'){if(!Object.keys(G.subs).length)return 'ما حدا سلّم لسا';afterSubmit(true);return null}
   }
+  if(['lobby','end'].includes(G.phase))return null;
   const sub=submitters(),inS=sub.includes(n);
+  if(a==='kswap'&&n===G.king){
+    if(G.phase!=='king')return 'الرقابة بتفتح بعد انتهاء التسليم';
+    const why=censorStatus();
+    if(why)return why;
+    const target=d.who,cards=G.subs[target],slot=d.slot;
+    if(!kingTargets().includes(target)||!Number.isInteger(slot)||slot<0||slot>=cards.length)return 'اختار لاعب وموضع صالحين';
+    const card=drawW();
+    G.kingUsed[n]=true;G.kingNote={target,card,slot};
+    log('👑 مهرّج البلاط فعّل كرت الرقابة',true);
+    reveal();
+    return null;
+  }
+  if(a==='kskip'&&G.phase==='king'&&n===G.king){reveal();return null}
+  if(a==='betray'){
+    const A=G.alliance;
+    if(!A||(n!==A.a&&n!==A.b))return null;
+    if(!['play','judge'].includes(G.phase)||G.betrayClosed||!G.subs[n])return 'الخيانة متاحة بعد تسليم إجابتك وقبل اختيار الملك';
+    if(A.traitor)return A.traitor===n?null:'حليفك سبقك وخانك!';
+    A.traitor=n;ST(n).tr++;log('🗡️ '+n+' أعلن الخيانة!',true);return null;
+  }
   if(G.phase==='play'){
     if(a==='submit'){
       if(!inS)return 'مش دورك تسلّم بهالجولة';if(G.subs[n])return null;if(G.wasta[n])return 'كمّل الواسطة أول';
-      const k=nb(G.black),c=(d.cards||[]).slice(0,k);
-      if(!(c.length===k&&new Set(c).size===k&&c.every(x=>p.hand.includes(x))))return 'اختيار غلط، جرّب كمان مرة';
-      G.subs[n]=c;afterSubmit(false);return null;
+      const k=nb(G.black),c=Array.isArray(d.cards)?d.cards:[];
+        if(!(c.length===k&&new Set(c).size===k&&c.every(x=>p.hand.includes(x))))return 'اختيار غلط، جرّب كمان مرة';
+      if(G.offer&&[G.offer.a,G.offer.b].includes(n))G.offer=null;
+      G.subs[n]=c.slice();afterSubmit(false);return null;
     }
-    if(a==='unsub'&&G.subs[n]){delete G.subs[n];return null}
+    if(a==='unsub'&&G.subs[n]){
+        if(G.alliance?.traitor&&(G.alliance.a===n||G.alliance.b===n))return 'إجابتك مقفلة بعد الخيانة';
+      delete G.subs[n];return null;
+    }
+    if(a==='alliance-answer'&&G.offer?.b===n){
+      const {a:from,b:to}=G.offer;
+      G.offer=null;
+      if(d.accept!==true)return null;
+      const why=chaosWhy(P(from),'تحالف / خيانة');
+      if(why||!chaosTargets(from,'تحالف / خيانة').includes(to))return why||'الدعوة انتهت';
+      G.alliance={a:from,b:to,traitor:null};
+      useChaos(P(from),'تحالف / خيانة',to);
+      log('🤝 تحالف بين '+from+' و'+to,true);
+      return null;
+    }
+    if(a==='alliance-cancel'&&G.offer?.a===n){G.offer=null;return null}
     if(a==='chaos')return playChaos(p,d);
     if(a==='wasta'&&G.wasta[n]){
       const w=G.wasta[n],pk=+d.pick,ri=p.hand.indexOf(d.rep);
-      if(!(pk>=0&&pk<3)||ri<0)return 'اختار البطاقتين';
-      G.uw.push(p.hand[ri]);p.hand[ri]=w[pk];w.forEach((x,i)=>{if(i!==pk)G.uw.push(x)});delete G.wasta[n];return null;
+      if(!Number.isInteger(pk)||pk<0||pk>=w.length||ri<0)return 'اختار البطاقتين';
+      G.uw.push(p.hand[ri]);p.hand[ri]=w[pk];G.dw=sh(G.dw.concat(w.filter((_,i)=>i!==pk)));delete G.wasta[n];noteHand(p,[p.hand[ri]],'واسطة');return null;
     }
     return null;
   }
-  if(G.phase==='king'&&(n===G.king||(host&&!(P(G.king)&&P(G.king).on)))){
-    if(a==='kswap'){
-      if(!kingTargets().includes(d.who))return 'ما فيك تبدّل عند هاللاعب';
-      const an=G.answers.find(x=>x.n===d.who),k=+d.slot;if(!(k>=0&&k<an.cards.length))return null;
-      const nc=drawW();an.extra.push(nc);an.cards[k]=nc;G.kingUsed[G.king]=true;G.kingNote={target:d.who,card:nc};
-      log('👑 الملك استعمل قوّته وبدّل بطاقة عند '+d.who);G.phase='judge';return null;
-    }
-    if(a==='kskip'){G.phase='judge';return null}
-  }
-  if(a==='betray'){
-    if(!(G.phase==='king'||G.phase==='judge'))return 'فات وقت الخيانة';
-    const A=G.alliance;if(!A||(n!==A.a&&n!==A.b))return null;
-    if(A.traitor)return A.traitor===n?null:'حليفك سبقك وخانك!';
-    A.traitor=n;ST(n).tr++;log('🗡️ '+n+' أعلن الخيانة!');return null;
-  }
   const J=judgeOrHost(n);
   if(a==='spot'&&J&&['judge','confirm','vote','tiebreak','result'].includes(G.phase)){const i=+d.i;G.spot=(G.answers&&G.answers[i])?(G.spot===i?null:i):null;return null}
-  if(G.phase==='judge'&&a==='pick'&&J){const i=+d.i;G.pick=(i>=0&&G.answers[i])?i:-1;G.phase='confirm';G.objector=null;return null}
+  if(G.phase==='judge'&&a==='pick'&&J){const i=+d.i;G.pick=(i>=0&&G.answers[i])?i:-1;G.betrayClosed=true;G.phase='confirm';G.objector=null;return null}
   if(G.phase==='confirm'){
-    if(a==='object'){if(n===judgeName())return null;G.phase='vote';G.votes={};G.objector=n;ST(n).ob++;log('✋ '+n+' اعترض! تصويت');return null}
+    if(a==='object'){if(n===judgeName()||!p.on)return null;G.phase='vote';G.votes={};G.objector=n;ST(n).ob++;log('✋ '+n+' اعترض! تصويت');return null}
     if(a==='confirm'&&J){finalize(G.pick);return null}
     if(a==='repick'&&J){G.phase='judge';G.pick=null;return null}
   }
   if(G.phase==='vote'){
     if(a==='vote'){
-      const i=+d.i;if(n===judgeName())return 'الحكم صوته هو اختياره';
+      const i=+d.i;if(!p.on||!canVote(n))return 'ما فيك تصوّت بهالجولة';
       if(!G.answers[i])return null;if(G.answers[i].n===n)return 'ما فيك تصوّت لإجابتك';
       G.votes[n]=i;
-      const vs=voters();if(vs.every(v=>G.votes[v]!==undefined||G.answers.every((x,ix)=>x.n===v)))closeVote();
+      if(voters().every(v=>G.votes[v]!==undefined))closeVote();
       return null;
     }
     if(a==='closevote'&&(J||host)){closeVote();return null}
@@ -688,17 +807,26 @@ function act(n,d){
 function view(n){
   const me=P(n)||{hand:[],chaos:[]},live=!['lobby','end'].includes(G.phase),showAns=['judge','confirm','vote','tiebreak','result'].includes(G.phase);
   const myAns=G.answers?G.answers.findIndex(a=>a.n===n):-1;
+  const judge=live?judgeName():null,note=G.kingNote?.target===n?G.kingNote:null;
+  const mySub=(G.subs&&G.subs[n])?.slice()||null;
+  if(note&&mySub&&note.slot!=null)mySub[note.slot]=note.card;
+  const ownCensor=live&&G.king===n;
+  const canBetray=G.alliance&&!G.alliance.traitor&&!G.betrayClosed&&!!mySub&&['play','judge'].includes(G.phase)&&[G.alliance.a,G.alliance.b].includes(n);
+  const offer=G.offer&&[G.offer.a,G.offer.b].includes(n)?G.offer:null;
   return{code:G.code,phase:G.phase,per:G.per,timer:G.timer||0,left:(G.phase==='play'&&G.deadline)?Math.max(0,G.deadline-Date.now()):null,round:G.round+1,total:G.total,host:myName,
     players:G.players.map(p=>({name:p.name,score:p.score,chaos:p.chaos.slice(),on:p.on,done:!!(G.subs&&G.subs[p.name]),voted:G.votes&&G.votes[p.name]!==undefined})),
-    king:G.king,kingUsed:G.king?!!G.kingUsed[G.king]:false,
-    judge:live?judgeName():null,subm:live?submitters():[],black:G.black||'',
-    hand:me.hand.slice(),mySub:(G.subs&&G.subs[n])||null,myChaos:me.chaos.slice(),
-    rc:G.rc||{},alliance:G.alliance?{a:G.alliance.a,b:G.alliance.b,traitor:G.alliance.traitor}:null,bet:G.bet||null,special:G.special||null,
+    king:G.king,judge,subm:live?submitters():[],black:G.black||'',
+    hand:live&&judge!==n?me.hand.slice():[],mySub,myChaos:me.chaos.slice(),fresh:live&&judge!==n?(me.fresh||[]):[],
+    rc:G.rc||{},alliance:G.alliance||null,offer,canBetray,bet:G.bet||null,special:G.special||null,
+    canVote:G.phase==='vote'&&canVote(n),censor:ownCensor?(censorStatus()||(G.phase==='play'?'متاح بعد انتهاء التسليم':'')):null,
+    censorLeft:ownCensor&&G.phase==='king'?Math.max(0,G.censorUntil-Date.now()):null,
+    chaos:live&&judge!==n?CHN.map(c=>({c,why:chaosWhy(me,c),targets:CH[c].t?chaosTargets(n,c):[]})):[],
+    events:G.events||[],
     wasta:(G.wasta&&G.wasta[n])||null,
     answers:showAns?G.answers.map(a=>({cards:a.cards,n:G.phase==='result'?a.n:null})):null,
     myAns:showAns?myAns:-1,pick:G.pick,objector:G.objector,myVote:G.votes?G.votes[n]:undefined,tied:G.tied,
-    kt:(G.phase==='king')?kingTargets().map(x=>({n:x,k:G.answers.find(a=>a.n===x).cards.length})):null,
-    kingNote:(G.kingNote&&G.kingNote.target===n)?G.kingNote.card:null,
+    kt:ownCensor&&G.phase==='king'&&!censorStatus()?kingTargets().map(x=>({n:x,k:G.subs[x].length})):[],
+    kingNote:note?{slot:note.slot,original:note.slot==null?null:G.subs[n]?.[note.slot]}:null,
     pendingDuel:G.pendingDuel||null,
     win:G.win,pts:G.roundPts,log:G.log,spot:G.spot==null?null:G.spot,teamCard:!!(G.cb&&G.black&&G.cb.includes(G.black)),
     ncustom:[(G.cb||[]).length,(G.cw||[]).length],
@@ -706,24 +834,56 @@ function view(n){
 }
 
 /* ========================= الواجهة ========================= */
-function fillBlack(t,cards){
+function fillBlack(t,cards,changed){
   const parts=t.split('____');
-  if(parts.length===1)return esc(t)+(cards&&cards[0]?' — <span class="blank">'+esc(cards[0])+'</span>':'');
-  return parts.map((x,i)=>esc(x)+(i<parts.length-1?(cards&&cards[i]?'<span class="blank">'+esc(cards[i])+'</span>':'<span class="blank empty">______</span>'):'')).join('');
+  const blank=(card,i)=>card?'<span class="blank'+(i===changed?' changed':'')+'">'+esc(card)+(i===changed?'<small>✦ تبدّلت</small>':'')+'</span>':'<span class="blank empty">______</span>';
+  if(parts.length===1)return esc(t)+(cards?.[0]?' — '+blank(cards[0],0):'');
+  return parts.map((x,i)=>esc(x)+(i<parts.length-1?blank(cards?.[i],i):'')).join('');
+}
+function handChange(card){
+  const label=V.kingNote?.original===card?'رجعت بعد الرقابة':V.fresh.find(x=>x.c===card)?.label;
+  return label?'<small class="card-change">✦ '+esc(label)+'</small>':'';
+}
+function chaosPanel(){
+  const groups=[[true,'بطاقات التحدّي'],[false,'بطاقات التجديد']];
+  const choice=V.chaos.find(x=>x.c===chaosSel&&!x.why);
+  let h=`<section class="panel"><h3>🃏 بطاقات الفوضى</h3><p class="muted">باقيلك ${2-V.myChaos.length} من 2 · ${Math.max(0,V.total-V.round+1)} جولات أساسية باقية</p>`;
+  for(const [challenge,title] of groups){
+    h+=`<div class="chaos-group"><h4>${title}</h4><div class="chaos">`+V.chaos.filter(x=>!!CH[x.c].challenge===challenge).map(({c,why})=>{
+      const ready=c==='مبارزة'&&!why;
+      return `<button class="ch${ready?' ready':''}${choice?.c===c?' sel':''}" data-a="chsel" data-c="${esc(c)}" ${why?'disabled':''}><b>${esc(c)}</b><span>${esc(CH[c].d)}</span>${why||ready?`<span class="who">${esc(why||'✦ المبارزة متاحة')}</span>`:''}</button>`;
+    }).join('')+'</div></div>';
+  }
+  if(choice){
+    const {c,targets}=choice;
+    h+=`<div class="row" style="margin-top:10px">${CH[c].t?`<label for="cht">اختار لاعب</label><select id="cht">${opt('cht',targets.map(n=>[n,n]))}</select>`:''}<button class="btn gold" data-a="chaos">${c==='تحالف / خيانة'?'ابعث دعوة':'العب «'+esc(c)+'»'}</button><button class="btn sm" data-a="chsel" data-c="">إلغاء</button></div>`;
+  }
+  return h+'</section>';
+}
+function censorPanel(){
+  if(V.censor===null)return '';
+  let h=`<section class="panel censor${V.censor?'':' ready'}" aria-label="كرت الرقابة" tabindex="-1"><h3>🃏 ${esc(myName)} <span class="tag king">مهرّج البلاط</span> · كرت الرقابة</h3>`;
+  if(V.censor)return h+`<p class="muted">${esc(V.censor)}</p></section>`;
+  h+='<p>اختار لاعب سلّم إجابته ورقم البطاقة اللي بدك تبدّلها. البطاقات بتضل سرّية.</p>';
+  for(const {n,k} of V.kt){
+    h+=`<div class="pl"><span><bdi>${esc(n)}</bdi> <span class="muted">✓ سلّم إجابته</span></span><span>`+
+      Array.from({length:k},(_,i)=>`<button class="btn sm gold" data-a="kswap" data-n="${esc(n)}" data-k="${i}">${k>1?'بدّل البطاقة '+(i+1):'بدّل البطاقة'}</button>`).join('')+'</span></div>';
+  }
+  return h+`<div class="row"><button class="btn sm" data-a="kskip">اكشف الإجابات بدون تبديل</button><span class="muted" id="censor-clock">مهلة الرقابة</span></div></section>`;
 }
 function opt(id,items){if(!items.some(([v])=>v===ui[id]))ui[id]=items.length?items[0][0]:'';return items.map(([v,l])=>`<option value="${esc(v)}"${ui[id]===v?' selected':''}>${esc(l)}</option>`).join('')}
 function rulesModal(){
   return `<div class="modal" data-a="rules-close"><div class="panel" data-stop="1">
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">📜 قواعد مملكة ضحكان</h3><button class="btn sm" data-a="rules-close">✕</button></div>
-  <h4>الفكرة</h4>بمملكة ضحكان، المهرّجين هنّي اللي بيجيبوا الأخبار. أضحك مهرّج بيجمع نقاط وبياخد تاج الضحك، والباقي بيتآمروا ليشلحوه ياه.
-  <h4>الجولة</h4>بكل جولة في بطاقة سودا (خبر ناقص). كل لاعب، إلا الحكم، بيختار بطاقة بيضا (أو بطاقتين بالترتيب إذا في فراغين). الحكم بيشوف الإجابات بدون أسماء، بيقراها بصوت عالي بالمكالمة، وبيختار الأضحك. الرابح +1. وممكن الحكم يقرّر إنه ولا إجابة مضحكة.
-  <h4>⏰ الوقت</h4>المضيف بيحدّد وقت الإجابة قبل البداية. لما يخلص الوقت، الجولة بتكمّل بالإجابات اللي وصلت. وإذا ما حدا سلّم، الجولة بتتخطّى.
-  <h4>الاعتراض</h4>بعد ما الحكم يختار، أي لاعب بيقدر يكبس "أعترض"، فبيصير تصويت. اختيار الحكم بينحسب صوت، وما حدا بيصوّت لإجابته.
-  <h4>الحكم وعدد الجولات</h4>الحكم بيتبدّل كل جولة بالدور. اللعبة بتخلص لما كل لاعب يحكم مرتين (أو 3 أو 4 حسب ما بيختار المضيف). يعني 5 لاعبين = 10 جولات.
-  <h4>👑 الملك (مهرّج البلاط)</h4>أول واحد بيوصل لنقطتين بيصير الملك. التاج بينتقل لأي حدا بيتجاوز الملك بنقطة، وبالتعادل بيضل مع الملك. إذا الملك كان حكم وحدا تجاوزه، الجولة الجاية مواجهة بينهم والرابح بياخد التاج.<br>قوّة الملك (مرة وحدة بس طول اللعبة): بعد ما الكل يسلّم، بيبدّل بطاقة من إجابة لاعب ببطاقة عشوائية بدون ما يشوفها. ما بيقدر يستعملها على حدا داخل بتحالف أو رهان أو انقلاب.<br><b>بآخر اللعبة: اللي معه التاج بيربح.</b>
-  <h4>🃏 بطاقات الفوضى</h4>كل لاعب عنده بطاقتين فوضى مختلفتين لكل اللعبة، وما فيه يلعب أكتر من وحدة بنفس الجولة. بتنلعب قبل ما تسلّم إجابتك. كل بطاقة بتنلعب مرة وحدة بالجولة، والأولوية لمين بيكبس أول.<br>`+CHN.map(c=>`<b>${esc(c)}:</b> ${esc(CH[c].d)}`).join('<br>')+`
-  <h4>الخيانة</h4>بعد التسليم وقبل ما الحكم يختار، أي حليف بيقدر يخون. إذا فازت إجابة من الاثنين: الخاين +2 والحليف 0. إذا ما فازت ولا وحدة: الخاين −2 والحليف +1.
-  <h4>🎟️ حدا تأخّر؟</h4>بيقدر ينضم بنص اللعبة بنفس الكود أو الرابط. بيبلّش من صفر، معه بطاقتين فوضى، وبيحكم مرتين متل الكل (عدد الجولات بيزيد).
+  <h4>الفكرة</h4>في مملكة ضحكان، اللاعبين بيتنافسوا على إضحاك الملك بالأخبار الناقصة. حامل التاج هو مهرّج البلاط.
+  <h4>الجولة</h4>الملك بيكشف بطاقة سودا. كل لاعب غيره بيختار بطاقة بيضا (أو بطاقتين بالترتيب إذا في فراغين) من إيده المكوّنة من عشر بطاقات. الملك بيقرأ الإجابات المخلّطة بدون أسماء وبيختار الأضحك لنقطة، أو بيقرّر إنه ما في فائز. بعد الجولة بتتعوّض البطاقات المستعملة.
+  <h4>الوقت والاعتراض</h4>المضيف بيحدّد وقت الإجابة. لما يخلص الوقت، منكمّل بالإجابات اللي وصلت. إذا حدا اعترض على الاختيار، بيصوّت اللاعبون للإجابة الأضحك. الملك ما بيصوّت، وما حدا بيصوّت لإجابته. إذا تعادلت الأصوات، الجولة بلا فائز.
+  <h4>الملك وعدد الجولات</h4>أول ملك بيتعيّن عشوائيًا، وبعدين الدور بيلف بنفس الترتيب. بالعادة كل لاعب بيكون الملك مرتين. المضيف بيقدر يزيد العدد قبل البداية.
+  <h4>🃏 مهرّج البلاط</h4>أول لاعب بيوصل لنقطتين بياخد التاج. اللي بيتجاوزه بياخد اللقب، وإذا تعادلوا التاج بيضل مع صاحبه. إذا التجاوز صار ومهرّج البلاط هو الملك، بيتواجهوا على بطاقة سودا جديدة. باقي اللاعبين بيصوّتوا، والفائز بياخد نقطة والتاج. حامل اللقب بآخر اللعبة هو الرابح.
+  <h4>كرت الرقابة</h4>مرة وحدة لكل لاعب طول اللعبة. في جولة عادية بدون فوضى، وبعد انتهاء التسليم، مهرّج البلاط عنده ${CENSOR_SECONDS} ثواني ليبدّل بطاقة من إجابة لاعب تاني عشوائيًا قبل الكشف. بيختار الموضع إذا كانت الإجابة بطاقتين، وبيحتفظ صاحب الإجابة بالبطاقة الأصلية. الفرصة ما بتتجدّد لما يرجع اللقب لنفس اللاعب.
+  <h4>بطاقات الفوضى</h4>لكل لاعب فرصتين ببطاقتين مختلفتين. بطاقة وحدة بس بتتفعل على مستوى الجولة، قبل ما صاحبها يسلّم. بطاقات التحدّي بتفتح لما يكون في مهرّج بلاط وهو عم يشارك. بطاقات التجديد بتفتح قبل ظهور اللقب كمان.<br>`+CHN.map(c=>`<b>${esc(c)}</b> · ${esc(CH[c].d)}`).join('<br>')+`
+  <h4>الخيانة والمبارزة</h4>الخيانة بتصير بعد تسليم إجابة الخائن وقبل اختيار الملك. إذا فازت إجابة أي حليف، الخائن بياخد نقطتين وحليفه صفر. إذا خسروا، الخائن بيخسر نقطتين وحليفه بياخد نقطة. بالمبارزة بيصوّت باقي اللاعبين، والتعادل بيترك النقاط والتاج مثل ما هنّي.
+  <h4>🎟️ حدا تأخّر؟</h4>بيقدر ينضم بنص اللعبة بنفس الكود أو الرابط. بيبلّش من صفر ومعه فرصتا فوضى، وبيزيد عدد الجولات حتى يمر عليه دور الملك متل الباقي.
   <h4>⭐ بطاقات فريقكم</h4>قبل البداية المضيف بيقدر يضيف بطاقات خاصة فيكم. كل سطر بطاقة، والسطر اللي فيه ____ بيصير بطاقة سودا.
   </div></div>`;
 }
@@ -731,11 +891,10 @@ function board(){
   let h='<div class="panel"><h3>🏰 البلاط</h3>';
   V.players.slice().sort((a,b)=>b.score-a.score).forEach(p=>{
     const nm=esc(p.name),me=p.name===myName;
-    h+=`<div class="pl"><div><span class="dot${p.on?'':' off'}"></span><span class="nm">${V.king===p.name?'👑 ':''}${nm}${me?' <span class="muted">(إنت)</span>':''}</span>${p.name===V.judge?'<span class="tag">حكم</span>':''}${p.name===V.host?'<span class="tag">مضيف</span>':''}<div class="muted" style="font-size:12px">🃏 فوضى ${p.chaos.length}/2${p.chaos.length?' · '+p.chaos.map(esc).join('، '):''}</div></div>
+    h+=`<div class="pl"><div><span class="dot${p.on?'':' off'}"></span><span class="nm">${V.king===p.name?'🃏 ':''}${nm}${me?' <span class="muted">(إنت)</span>':''}</span>${p.name===V.judge?'<span class="tag">الملك</span>':''}${V.king===p.name?'<span class="tag king">مهرّج البلاط</span>':''}${p.name===V.host?'<span class="tag">مضيف</span>':''}<div class="muted" style="font-size:12px">🃏 فوضى ${p.chaos.length}/2${p.chaos.length?' · '+p.chaos.map(esc).join('، '):''}</div></div>
     <div class="row" style="gap:2px">${isHost&&V.phase!=='lobby'?`<button class="btn sm" data-a="adj" data-n="${nm}" data-v="-1">−</button>`:''}<span class="score">${p.score}</span>${isHost&&V.phase!=='lobby'?`<button class="btn sm" data-a="adj" data-n="${nm}" data-v="1">+</button><button class="btn sm" data-a="crown" data-n="${nm}" title="أعطي التاج">👑</button>`:''}</div></div>`;
   });
-  if(V.king)h+=`<p class="muted">قوّة الملك: ${V.kingUsed?'❌ مستعملة':'✅ متاحة'}</p>`;
-  else if(V.phase!=='lobby')h+=`<p class="muted">لسا ما في ملك. أول واحد بيوصل لنقطتين بياخد التاج.</p>`;
+  if(!V.king&&V.phase!=='lobby')h+=`<p class="muted">لسا ما في مهرّج بلاط. أول واحد بيوصل لنقطتين بياخد التاج.</p>`;
   if(isHost&&V.phase!=='lobby')h+=`<p class="muted" style="font-size:12px">إنت المضيف: −/+ و👑 للتعديل اليدوي إذا لزم.</p>`;
   h+='</div>';
   if(isHost&&!['lobby','end'].includes(V.phase)){
@@ -755,21 +914,21 @@ function logLine(l){
   x=x.replace(/([+−\-])(\d+)/g,'<bdi dir="ltr" class="num">$1$2</bdi>');
   return x.replace(/\u0001(\d+)\u0002/g,(_,i)=>'<bdi>'+marks[+i]+'</bdi>');
 }
-function strip(){if(!V||V.phase==='lobby')return '';return '<div class="strip">'+V.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<span>${V.king===p.name?'👑 ':''}${esc(p.name)} <b>${p.score}</b></span>`).join('')+'</div>'}
+function strip(){if(!V||V.phase==='lobby')return '';return '<div class="strip">'+V.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<span>${V.king===p.name?'🃏 ':''}${esc(p.name)} <b>${p.score}</b></span>`).join('')+'</div>'}
 function header(){
-  return `<div class="top"><div class="logo">مملكة ضحكان 👑<small>لعبة المهرّجين والأخبار الناقصة</small></div><div class="row">${V&&V.code?`<span class="chip">الغرفة <b>${esc(V.code)}</b></span>`:''}${V&&V.total&&V.phase!=='lobby'&&V.phase!=='end'?`<span class="chip">الجولة ${Math.min(V.round,V.total)} / ${V.total}</span>`:''}<button class="btn sm" data-a="rules">📜 القواعد</button>${V?`<button class="btn sm red" data-a="leave">${armed==='leave'?'أكيد؟ اكبس كمان مرة':'🚪 خروج'}</button>`:''}</div></div>`;
+  return `<div class="top"><div class="logo">ملك الضحك <small>مهرّج البلاط · مملكة ضحكان</small></div><div class="row">${V&&V.code?`<span class="chip">الغرفة <b>${esc(V.code)}</b></span>`:''}${V&&V.total&&V.phase!=='lobby'&&V.phase!=='end'?`<span class="chip">الجولة ${Math.min(V.round,V.total)} / ${V.total}</span>`:''}<button class="btn sm" data-a="rules">📜 القواعد</button>${V?`<button class="btn sm red" data-a="leave">${armed==='leave'?'أكيد؟ اكبس كمان مرة':'🚪 خروج'}</button>`:''}</div></div>`;
 }
 function render(){
   let h=header();
   if(!V){
-    lastKingSeen=undefined;
+    lastKingSeen=undefined;lastEventRoom='';censorFocused=false;
     let saved=null;try{saved=JSON.parse(localStorage.getItem('dz-game')||'null')}catch(e){}
     const canResume=saved&&saved.G&&saved.G.phase!=='end'&&Date.now()-saved.ts<12*3600e3&&!isHost&&!wantJoin;
     const invited=ROOMQ.length===4&&!isHost;
     const codeVal=isHost?'':(myCode||(invited?ROOMQ:''));
     h+=`<div class="panel" style="max-width:520px;margin:30px auto"><div class="crown">🃏👑🃏</div>
     ${invited?`<h2 class="center" style="color:var(--gold2);font-family:'Reem Kufi';margin:0 0 10px">🎟️ معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
-    <p>اسمك</p><input id="nm" value="${esc(myName)}" maxlength="20" style="width:100%" placeholder="مثلاً: المهرّج أحمد" autocomplete="nickname">
+    <p>اسمك</p><input id="nm" value="${esc(myName)}" maxlength="20" style="width:100%" placeholder="مثلاً: أحمد" autocomplete="nickname">
     ${invited?`<input id="cd" type="hidden" value="${esc(codeVal)}"><div class="row" style="margin-top:14px"><button class="btn gold" data-a="join">ادخل اللعبة 🎉</button></div>
       <hr style="border-color:#ffffff18;margin:18px 0"><button class="btn sm" data-a="create">أو افتح غرفة جديدة إلك</button>`
     :`<div class="row" style="margin-top:14px"><button class="btn gold" data-a="create">افتح غرفة جديدة</button></div>
@@ -790,10 +949,10 @@ function render(){
   if(V.phase==='lobby'){
     M+=`<div class="panel center"><p class="muted">كود الغرفة</p><div class="code">${esc(V.code)}</div>
       <div class="row" style="justify-content:center;margin-top:8px"><input id="inv" readonly value="${esc(inviteLink(V.code))}" dir="ltr" style="width:min(100%,380px);font-size:13px"><button class="btn gold" data-a="copy">📋 انسخ رابط الدعوة</button></div>
-      <p class="muted">ابعت الرابط بشات Teams: اللي بيفتحه بيكتب اسمه بس وبيدخل.</p></div><div class="panel"><h3>المهرّجين (${V.players.length}/8)</h3>`;
+      <p class="muted">ابعت الرابط بشات Teams: اللي بيفتحه بيكتب اسمه بس وبيدخل.</p></div><div class="panel"><h3>اللاعبون (${V.players.length}/8)</h3>`;
     V.players.forEach(p=>{M+=`<div class="pl"><span><span class="dot${p.on?'':' off'}"></span>${esc(p.name)}${p.name===V.host?' <span class="tag">مضيف</span>':''}</span>${isHost&&p.name!==me?`<button class="btn sm red" data-a="kick" data-n="${esc(p.name)}">شيل</button>`:''}</div>`});
     M+='</div>';
-    if(isHost)M+=`<div class="panel"><div class="row">كل لاعب بيحكم <select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select> مرات · المجموع <b style="color:var(--gold2)">${V.players.length*V.per}</b> جولة</div><div class="row" style="margin-top:10px">⏰ وقت الإجابة <select id="tmr">${[[0,'بدون وقت'],[45,'45 ثانية'],[60,'دقيقة'],[90,'دقيقة ونص'],[120,'دقيقتين'],[180,'3 دقايق']].map(([x,l])=>`<option value="${x}"${V.timer===x?' selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>
+    if(isHost)M+=`<div class="panel"><div class="row">عدد مرات تولّي كل لاعب دور الملك <select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select> مرات · المجموع <b style="color:var(--gold2)">${V.players.length*V.per}</b> جولة</div><div class="row" style="margin-top:10px">⏰ وقت الإجابة <select id="tmr">${[[0,'بدون وقت'],[45,'45 ثانية'],[60,'دقيقة'],[90,'دقيقة ونص'],[120,'دقيقتين'],[180,'3 دقايق']].map(([x,l])=>`<option value="${x}"${V.timer===x?' selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>
       <div class="panel"><h3>⭐ بطاقات خاصة بفريقكم <span class="muted" style="font-weight:400">(اختياري)</span></h3>
       <p class="muted" style="margin-top:0">كل سطر بطاقة. السطر اللي فيه ____ بيصير بطاقة سودا، والباقي بيضا. مثلاً:<br>«اجتماع الصبح اتأجّل بسبب ____» · «لابتوب أبو سمير»</p>
       <textarea id="custom" placeholder="اكتب بطاقاتكم هون...">${esc(customText)}</textarea>
@@ -806,101 +965,75 @@ function render(){
     const top=r[0].score,tied=r.filter(p=>p.score===top);
     const title=V.king?esc(V.king)+' ربح تاج الضحك!':(top<=0?'ما حدا ربح التاج هالمرة 😅':tied.length>1?'تعادل بين '+tied.map(p=>esc(p.name)).join(' و'):esc(r[0].name)+' ربح تاج الضحك!');
     M+=`<div class="panel center"><div class="crown">👑</div><h2 style="color:var(--gold2);font-family:'Reem Kufi'">${title}</h2>${V.king?'<p class="muted">مهرّج البلاط بآخر اللعبة هو الرابح</p>':''}</div><div class="panel"><h3>الترتيب النهائي</h3>`+r.map((p,i)=>`<div class="pl"><span>${i+1}. ${esc(p.name)}${V.king===p.name?' 👑':''}</span><span class="score">${p.score}</span></div>`).join('')+'<div class="row" style="margin-top:14px">'+(isHost?'<button class="btn gold" data-a="again">🔁 لعبة جديدة بنفس الغرفة</button>':'<span class="muted" style="width:100%">استنى المضيف يبلّش لعبة جديدة بنفس الغرفة، أو:</span>')+'<button class="btn" data-a="newroom">➕ غرفة جديدة</button><button class="btn red" data-a="leave">🚪 خروج</button></div>'+(isHost?'<p class="muted" style="font-size:13px">إذا عملت غرفة جديدة أو طلعت، الغرفة الحالية بتتسكّر عند الكل.</p>':'')+'</div>'+awardsHtml()+histHtml();
-    paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));afterPaint();document.title='مملكة ضحكان 👑';return;
+    paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));afterPaint();document.title='ملك الضحك · مهرّج البلاط';return;
   }
 
   const sp=V.special,iJudge=V.judge===me,inS=V.subm.includes(me),judgeOff=!(V.players.find(p=>p.name===V.judge)||{}).on,J=iJudge||(isHost&&judgeOff);
-  const ally=V.alliance&&(V.alliance.a===me||V.alliance.b===me);
-  // banner
-  let bn='',you=false;
-  if(sp)bn=(sp.type==='coup'?'⚔️ انقلاب! ':'⚔️ مواجهة على التاج: ')+esc(sp.pair.join(' ضد '))+' · الحكم: '+esc(V.judge);
-  else bn=`الجولة ${V.round} من ${V.total} · الحكم: ${esc(V.judge)}`;
+  const bn=sp?`⚔️ ${sp.type==='coup'?'مبارزة':'مواجهة على التاج'} · ${esc(sp.pair.join(' ضد '))} · الملك ${esc(V.judge)}`:`الجولة ${V.round} من ${V.total} · الملك ${esc(V.judge)}`;
   M+=`<div class="banner row" style="justify-content:space-between"><span>${bn}</span>${V.phase==='play'&&V.left!=null?`<span id="clock" class="clock">⏰ <b>--</b></span>`:''}</div>`;
+  M+=censorPanel();
   if(V.alliance)M+=`<div class="note">🤝 تحالف بين <b>${esc(V.alliance.a)}</b> و<b>${esc(V.alliance.b)}</b>${V.alliance.traitor?' · 🗡️ <b>'+esc(V.alliance.traitor)+'</b> أعلن الخيانة!':''}</div>`;
+  if(V.offer)M+=V.offer.b===me?`<div class="note">🤝 ${esc(V.offer.a)} عرض عليك التحالف. <button class="btn sm gold" data-a="ally-accept">وافق</button><button class="btn sm" data-a="ally-decline">ارفض</button></div>`:`<div class="note">🤝 بانتظار ردّ ${esc(V.offer.b)}. <button class="btn sm" data-a="alliance-cancel">إلغاء الدعوة</button></div>`;
+  if(V.canBetray)M+=`<div class="note"><button class="btn red" data-a="betray">🗡️ أعلن الخيانة</button> <span class="muted">متاحة قبل اختيار الملك</span></div>`;
   if(V.bet)M+=`<div class="note">🎲 <b>${esc(V.bet)}</b> راهن إنه رح يربح هالجولة</div>`;
-  if(V.kingNote)M+=`<div class="note">👑 الملك بدّل وحدة من بطاقات إجابتك. صارت: <b>${esc(V.kingNote)}</b></div>`;
+  if(V.kingNote)M+=`<div class="note">🃏 كرت الرقابة بدّل بطاقة من إجابتك. بطاقتك الأصلية بقيت بإيدك.</div>`;
   if(V.pendingDuel&&V.phase==='result')M+=`<div class="note">⚔️ الجولة الجاية مواجهة على التاج: ${esc(V.pendingDuel.join(' ضد '))}</div>`;
 
   if(V.phase==='play'){
     M+=`<div class="bcard">${V.teamCard?'<span class="teamtag">⭐ من بطاقات فريقكم</span><br>':''}${fillBlack(V.black,inS&&!V.mySub?sel:(V.mySub||[]))}</div>`;
-    if(iJudge)M+=`<div class="banner you">🎩 إنت الحكم بهالجولة. استنى الكل يسلّموا، بعدها اقرأ الإجابات بصوت عالي.</div>`;
+    if(iJudge)M+=`<div class="banner you">👑 إنت الملك بهالجولة. ${sp?'بعد التسليم، اللي خارج المواجهة بيصوّتوا.':'بعد التسليم اقرأ الإجابات بصوت عالي.'}</div>`;
     else if(!inS)M+=`<div class="banner">هالجولة ثنائية. تفرّج واضحك 🍿</div>`;
-    else if(V.mySub)M+=`<div class="banner you">سلّمت إجابتك ✓ <button class="btn sm" data-a="unsub">تراجع</button></div>`;
+    else if(V.mySub)M+=`<div class="banner you">سلّمت إجابتك ✓ ${V.alliance?.traitor&&[V.alliance.a,V.alliance.b].includes(me)?'':'<button class="btn sm" data-a="unsub">تراجع</button>'}</div>`;
     else if(V.wasta){
       M+=`<div class="panel"><h3>🤝 واسطة</h3><p class="muted">اختار وحدة من الـ3، وقرّر شو بتبدّل من إيدك</p><div class="row"><select id="wp">${opt('wp',V.wasta.map((c,i)=>[String(i),c]))}</select> بدل <select id="wr">${opt('wr',V.hand.map(c=>[c,c]))}</select><button class="btn gold" data-a="wasta">تأكيد</button></div></div>`;
     }else{
-      M+=`<div class="panel"><h3>${blanks>1?'اختار بطاقتين بالترتيب (الأولى للفراغ الأول)':'اختار بطاقة'}</h3><div class="hand">`+V.hand.map((c,i)=>{const k=sel.indexOf(c);return `<button class="wcard${k>=0?' sel':''}" data-a="pick" data-i="${i}">${k>=0&&blanks>1?'<span class="badge">'+(k+1)+'</span>':''}${esc(c)}</button>`}).join('')+`</div><div class="row submitbar"><button class="btn gold" data-a="submit" ${sel.length!==blanks?'disabled':''}>سلّم الإجابة</button><span class="muted">${sel.length}/${blanks}</span></div></div>`;
-    }
-    if(inS&&!V.mySub&&!V.wasta&&!sp){
-      const usedRound=Object.values(V.rc).includes(me);
-      if(V.myChaos.length>=2)M+=`<div class="panel muted">🃏 استعملت بطاقتي الفوضى تبعك.</div>`;
-      else if(usedRound)M+=`<div class="panel muted">🃏 لعبت بطاقة فوضى بهالجولة.</div>`;
-      else{
-        M+=`<div class="panel"><button class="chhead" data-a="chtoggle"><h3 style="margin:0">🃏 بطاقات الفوضى <span class="muted" style="font-weight:400">(اختيارية · باقيلك ${2-V.myChaos.length} من 2 لكل اللعبة · ${V.total-V.round+1} جولات باقية)</span></h3><span class="muted">${chaosOpen?'▴ سكّر':'▾ افتح'}</span></button>`;
-        if(chaosOpen){M+=`<div class="chaos" style="margin-top:10px">`+CHN.map(c=>{
-          const taken=V.rc[c],mine=V.myChaos.includes(c);
-          let why='';
-          if(mine)why='استعملتها قبل';else if(taken)why='أخدها '+taken+' بهالجولة';
-          else if(c==='انقلاب'&&(!V.king||V.king===me||!V.subm.includes(V.king)||V.alliance||V.bet))why=!V.king?'ما في ملك لسا':V.king===me?'إنت الملك':!V.subm.includes(V.king)?'الملك حكم':'في تحالف/رهان';
-          else if((c==='رهان'||c==='تحالف / خيانة')&&(V.alliance&&(V.alliance.a===me||V.alliance.b===me)))why='إنت بتحالف';
-          return `<button class="ch${chaosSel===c?' sel':''}" data-a="chsel" data-c="${esc(c)}" ${why?'disabled':''}><b>${esc(c)}</b><span>${esc(CH[c].d)}</span>${why?`<span class="who">${esc(why)}</span>`:''}</button>`;
-        }).join('')+`</div>`;
-        if(chaosSel&&CH[chaosSel]){
-          const needT=CH[chaosSel].t;
-          const tl=chaosSel==='تحالف / خيانة'?V.subm.filter(x=>x!==me):V.players.map(p=>p.name).filter(x=>x!==me);
-          M+=`<div class="row" style="margin-top:10px">${needT?`مع: <select id="cht">${opt('cht',tl.map(x=>[x,x]))}</select>`:''}<button class="btn gold" data-a="chaos">العب «${esc(chaosSel)}»</button><button class="btn sm" data-a="chsel" data-c="">إلغاء</button></div>`;
-        }}
-        M+='</div>';
-      }
+      M+=`<div class="panel"><h3>${blanks>1?'اختار بطاقتين بالترتيب (الأولى للفراغ الأول)':'اختار بطاقة'}</h3><div class="hand">`+V.hand.map((c,i)=>{const k=sel.indexOf(c),mark=handChange(c);return `<button class="wcard${k>=0?' sel':''}${mark?' fresh':''}" data-a="pick" data-i="${i}">${k>=0&&blanks>1?'<span class="badge">'+(k+1)+'</span>':''}${mark}${esc(c)}</button>`}).join('')+`</div><div class="row submitbar"><button class="btn gold" data-a="submit" ${sel.length!==blanks?'disabled':''}>سلّم الإجابة</button><span class="muted">${sel.length}/${blanks}</span></div></div>`;
     }
     M+=`<div class="panel muted">سلّموا: `+V.subm.map(n=>{const pl=V.players.find(p=>p.name===n);return esc(n)+(pl&&pl.done?' ✅':' ⏳')}).join(' · ')+(isHost&&V.players.some(p=>p.done)?` <button class="btn sm" data-a="force">كمّل بدون اللي ما سلّموا</button>`:'')+'</div>';
   }
   if(V.phase==='king'){
-    M+=`<div class="bcard">${fillBlack(V.black,[])}</div>`;
-    if(V.king===me||(isHost&&!(V.players.find(p=>p.name===V.king)||{}).on)){
-      M+=`<div class="panel"><h3>👑 بدك تستعمل قوّة الملك؟</h3><p class="muted">مرة وحدة بس طول اللعبة. ما بتشوف البطاقة، بتختار اللاعب ورقم البطاقة. ركّز على وجوههم بالكاميرا 😏</p>`+V.kt.map(t=>`<div class="pl"><span class="nm">${esc(t.n)}</span><span>`+Array.from({length:t.k},(_,k)=>`<button class="btn sm" data-a="kswap" data-n="${esc(t.n)}" data-k="${k}">بدّل ${t.k>1?'البطاقة '+(k+1):'بطاقته'}</button>`).join('')+`</span></div>`).join('')+`<div class="row" style="margin-top:10px"><button class="btn gold" data-a="kskip">لا، خلّيها لبعدين</button></div></div>`;
-    }else M+=`<div class="banner">👑 الملك ${esc(V.king)} عم يقرّر إذا بدو يبدّل بطاقة حدا...</div>`;
-    if(ally&&!V.alliance.traitor)M+=`<div class="panel"><button class="btn red" data-a="betray">🗡️ أعلن الخيانة</button> <span class="muted">قبل ما الحكم يختار</span></div>`;
+    M+=`<div class="bcard">${fillBlack(V.black,V.mySub||[])}</div>`;
+    if(V.king!==me)M+=`<div class="banner">🃏 مهلة قصيرة لمهرّج البلاط قبل كشف الإجابات.</div>`;
   }
   if(['judge','confirm','vote','tiebreak','result'].includes(V.phase)){
     const ph=V.phase;
-    if(ph==='judge')M+=iJudge?`<div class="banner you">🎩 اقرأ الإجابات بصوت عالي بالمكالمة واختار الأضحك</div>`:`<div class="banner">🎩 ${esc(V.judge)} عم يقرأ ويختار...</div>`;
-    if(ph==='confirm')M+=`<div class="banner">${V.pick>=0?'الحكم اختار الإجابة '+(V.pick+1):'الحكم قرّر إنه ولا إجابة مضحكة'}. ${iJudge?'أكّد إذا ما حدا اعترض.':'مش مقتنع؟ اعترض!'}</div>`;
-    if(ph==='vote')M+=`<div class="banner">🗳️ ${esc(V.objector||'')} اعترض. صوّتوا للأضحك (اختيار الحكم بينحسب صوت). صوّتوا: ${V.players.filter(p=>p.voted).map(p=>esc(p.name)).join('، ')||'لسا ما حدا'}</div>`;
+    if(ph==='judge')M+=iJudge?`<div class="banner you">👑 اقرأ الإجابات بصوت عالي بالمكالمة واختار الأضحك</div>`:`<div class="banner">👑 ${esc(V.judge)} عم يقرأ ويختار...</div>`;
+    if(ph==='confirm')M+=`<div class="banner">${V.pick>=0?'الملك اختار الإجابة '+(V.pick+1):'الملك قرّر إنه ولا إجابة مضحكة'}. ${iJudge?'أكّد إذا ما حدا اعترض.':'مش مقتنع؟ اعترض!'}</div>`;
+    if(ph==='vote')M+=`<div class="banner">🗳️ ${sp?'صوّتوا للمواجهة. المتبارزان خارج التصويت.':esc(V.objector||'')+' اعترض. الملك خارج التصويت.'} صوّتوا: ${V.players.filter(p=>p.voted).map(p=>esc(p.name)).join('، ')||'لسا ما حدا'}</div>`;
     if(ph==='tiebreak')M+=`<div class="banner">⚖️ تعادل! ${iJudge?'إنت بتحسم بين الإجابات المتعادلة':esc(V.judge)+' عم يحسم'}</div>`;
-    const ak=V.round+'|'+(sp?sp.type:'')+'|'+V.answers.length;const anim=ph==='judge'&&ak!==lastAnsKey;lastAnsKey=ak;
+    const ak=V.round+'|'+(sp?sp.type:'')+'|'+V.answers.length;const anim=ak!==lastAnsKey;lastAnsKey=ak;
     if(J&&ph==='judge')M+=`<p class="muted" style="margin:-4px 0 10px">💡 اكبس 🔊 على الإجابة اللي عم تقراها، بتنضوّى عند الكل.</p>`;
     M+=`<div class="answers${anim?' anim':''}">`;
     V.answers.forEach((a,i)=>{
       const won=ph==='result'&&a.n&&a.n===V.win,picked=['confirm','vote','tiebreak'].includes(ph)&&V.pick===i,lit=V.spot===i;
       let btns=J?`<button class="btn sm${lit?' gold':''}" data-a="spot" data-i="${i}" title="ضوّي عليها عند الكل">🔊</button>`:'';
       if(ph==='judge'&&J)btns+=`<button class="btn gold" data-a="win" data-i="${i}">هي الأضحك 😂</button>`;
-      if(ph==='vote'&&!iJudge&&V.myAns!==i)btns+=`<button class="btn${V.myVote===i?' gold':''}" data-a="vote" data-i="${i}">${V.myVote===i?'✓ صوتك':'صوّت'}</button>`;
+      if(ph==='vote'&&V.canVote&&V.myAns!==i)btns+=`<button class="btn${V.myVote===i?' gold':''}" data-a="vote" data-i="${i}">${V.myVote===i?'✓ صوتك':'صوّت'}</button>`;
       if(ph==='tiebreak'&&J&&V.tied.includes(i))btns+=`<button class="btn gold" data-a="win" data-i="${i}">هي</button>`;
-      const lbl=ph==='result'?esc(a.n)+(won?' 🏆':''):'إجابة '+(i+1)+(V.myAns===i?' <span class="tag">إجابتك</span>':'')+(picked?' <span class="tag king">اختيار الحكم</span>':'')+(ph==='tiebreak'&&V.tied.includes(i)?' <span class="tag">متعادلة</span>':'');
-      M+=`<div class="ans${won?' win':''}${picked?' pick':''}${lit?' spot':''}" id="ans${i}" style="animation-delay:${i*0.12}s">${lit?'<span class="tag" style="margin:0 6px 6px;display:inline-block">🔊 عم ينقرا هلق</span>':''}<div class="bcard mini">${fillBlack(V.black,a.cards)}</div><div class="foot"><span>${lbl}</span><span>${btns}</span></div></div>`;
+      const lbl=ph==='result'?esc(a.n)+(won?' 🏆':''):'إجابة '+(i+1)+(V.myAns===i?' <span class="tag">إجابتك</span>':'')+(picked?' <span class="tag king">اختيار الملك</span>':'')+(ph==='tiebreak'&&V.tied.includes(i)?' <span class="tag">متعادلة</span>':'');
+      M+=`<div class="ans${won?' win':''}${picked?' pick':''}${lit?' spot':''}" id="ans${i}" style="animation-delay:${i*0.12}s">${lit?'<span class="tag" style="margin:0 6px 6px;display:inline-block">🔊 عم ينقرا هلق</span>':''}<div class="bcard mini">${fillBlack(V.black,a.cards,V.myAns===i?V.kingNote?.slot:null)}</div><div class="foot"><span>${lbl}</span><span>${btns}</span></div></div>`;
     });
     M+='</div>';
     if(ph==='judge'){
       if(J)M+=`<div class="panel row"><button class="btn" data-a="win" data-i="-1">😐 ولا وحدة مضحكة</button></div>`;
-      if(ally&&!V.alliance.traitor)M+=`<div class="panel"><button class="btn red" data-a="betray">🗡️ أعلن الخيانة</button> <span class="muted">آخر فرصة، قبل ما الحكم يختار</span></div>`;
     }
     if(ph==='confirm')M+=`<div class="panel row">${!iJudge?'<button class="btn red" data-a="object">✋ أعترض، بدنا تصويت</button>':''}${J?'<button class="btn gold" data-a="confirm">✅ تأكيد</button><button class="btn" data-a="repick">↩️ غيّر اختياري</button>':''}</div>`;
     if(ph==='vote'&&(J||isHost))M+=`<div class="panel row"><button class="btn" data-a="closevote">سكّر التصويت هلق</button><span class="muted">بيتسكّر لحاله لما الكل يصوّت</span></div>`;
     if(ph==='result'){
       const pts=V.pts||{},ks=Object.keys(pts);
-      M+=`<div class="panel row" style="justify-content:space-between"><span>${ks.length?ks.map(k=>'<b><bdi>'+esc(k)+'</bdi></b> <bdi dir="ltr" class="num">'+(pts[k]>0?'+':'')+pts[k]+'</bdi>').join(' · '):(sp&&sp.type==='duel'?'مواجهة على التاج':'ما في نقاط بهالجولة')}</span>${(J||isHost)?'<button class="btn gold" data-a="next">الجولة الجاية ⬅️</button>':'<span class="muted">الحكم بيكبس للجولة الجاية</span>'}</div>`;
+      M+=`<div class="panel row" style="justify-content:space-between"><span>${ks.length?ks.map(k=>'<b><bdi>'+esc(k)+'</bdi></b> <bdi dir="ltr" class="num">'+(pts[k]>0?'+':'')+pts[k]+'</bdi>').join(' · '):(sp&&sp.type==='duel'?'مواجهة على التاج':'ما في نقاط بهالجولة')}</span>${(J||isHost)?'<button class="btn gold" data-a="next">الجولة الجاية ⬅️</button>':'<span class="muted">الملك بيكبس للجولة الجاية</span>'}</div>`;
     }
   }
   // my hand (read-only) when not picking
-  if(V.phase!=='play'||iJudge||!inS||V.mySub){
+  if(!iJudge&&(V.phase!=='play'||!inS||V.mySub)){
     const used=V.mySub||[];
-    M+=`<div class="panel"><h3>بطاقاتك</h3><div class="hand">`+V.hand.map(c=>`<div class="wcard${used.includes(c)?' used':''}" style="cursor:default">${esc(c)}</div>`).join('')+`</div></div>`;
+    M+=`<div class="panel"><h3>بطاقاتك</h3><div class="hand">`+V.hand.map(c=>{const mark=handChange(c);return `<div class="wcard${used.includes(c)?' used':''}${mark?' fresh':''}" style="cursor:default">${mark}${esc(c)}</div>`}).join('')+`</div></div>`;
   }
+  if(V.chaos.length)M+=chaosPanel();
   paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));
   afterPaint();
-  const turn=(V.phase==='play'&&inS&&!V.mySub)||(['judge','tiebreak'].includes(V.phase)&&iJudge)||(V.phase==='confirm'&&iJudge)||(V.phase==='vote'&&!iJudge&&V.myVote==null)||(V.phase==='king'&&V.king===me)||(V.phase==='result'&&iJudge);
-  document.title=(turn?'🔔 دورك! · ':'')+'مملكة ضحكان 👑';
+  const turn=(V.phase==='play'&&inS&&!V.mySub)||(['judge','tiebreak'].includes(V.phase)&&iJudge)||(V.phase==='confirm'&&iJudge)||(V.phase==='vote'&&V.canVote&&V.myVote==null)||(V.phase==='king'&&V.king===me)||(V.phase==='result'&&iJudge);
+  document.title=(turn?'🔔 دورك! · ':'')+'ملك الضحك · مهرّج البلاط';
   tick();
 }
 
@@ -918,6 +1051,7 @@ app.addEventListener('click',e=>{
   if(a==='chsel'){chaosSel=b.dataset.c===chaosSel?'':b.dataset.c;render();return}
   if(a==='chaos'){const c=chaosSel;const t=CH[c]&&CH[c].t?(document.getElementById('cht')||{}).value:'';chaosSel='';send('chaos',{card:c,target:t});return}
   if(a==='wasta'){send('wasta',{pick:+document.getElementById('wp').value,rep:document.getElementById('wr').value});return}
+  if(a==='ally-accept'||a==='ally-decline'){send('alliance-answer',{accept:a==='ally-accept'});return}
   if(a==='kswap'){send('kswap',{who:b.dataset.n,slot:+b.dataset.k});return}
   if(a==='win'){send('pick',{i:+b.dataset.i});return}
   if(a==='vote'){send('vote',{i:+b.dataset.i});return}
@@ -934,11 +1068,10 @@ app.addEventListener('click',e=>{
   if(a==='copy'){const link=inviteLink(V.code),ok=()=>toast('✅ انسخ الرابط. الصقه بشات Teams');
     const fb=()=>{const i=document.getElementById('inv');if(i){i.select();try{document.execCommand('copy');ok()}catch(x){toast('انسخه يدوي من المربع')}}};
     try{navigator.clipboard.writeText(link).then(ok,fb)}catch(x){fb()}return}
-  if(a==='chtoggle'){chaosOpen=!chaosOpen;render();return}
   if(a==='spot'){send('spot',{i:+b.dataset.i});return}
   if(a==='start'){send('start',{custom:customText});return}
   if(a==='skip'||a==='endgame'){if(armed===a){armed='';clearTimeout(armedT);send(a)}else{armed=a;clearTimeout(armedT);armedT=setTimeout(()=>{armed='';render()},4000);render()}return}
-  if(['unsub','kskip','next','start','force','again','betray','object','confirm','repick','closevote','more'].includes(a)){send(a);return}
+  if(['unsub','kskip','alliance-cancel','next','start','force','again','betray','object','confirm','repick','closevote','more'].includes(a)){send(a);return}
 });
 app.addEventListener('change',e=>{const t=e.target;if(t.id==='per')send('per',{v:+t.value});else if(t.id==='tmr')send('tmr',{v:+t.value});else if(['cht','wp','wr'].includes(t.id))ui[t.id]=t.value});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='nm')myName=t.value;if(t.id==='cd')myCode=t.value.toUpperCase();
@@ -950,6 +1083,12 @@ function afterPaint(){
   if(!V)return;
   if(lastKingSeen!==undefined&&V.king&&V.king!==lastKingSeen&&V.phase!=='lobby')crownFx(V.king);
   lastKingSeen=V.king||null;
+  const canFocusCensor=V.phase==='king'&&V.censorLeft!=null&&!V.censor;
+  if(canFocusCensor&&!censorFocused&&!showRules)document.querySelector('.censor')?.focus();
+  censorFocused=canFocusCensor&&!showRules;
+  const event=V.events?.at(-1);
+  if(lastEventRoom!==V.code){lastEventRoom=V.code;lastEvent=0}
+  if(event&&event.id>lastEvent){lastEvent=event.id;toast(event.m)}
   const sk=V.round+'|'+V.phase+'|'+V.spot;
   if(V.spot!=null&&sk!==lastSpotKey){const el=document.getElementById('ans'+V.spot);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})}
   lastSpotKey=sk;
@@ -957,7 +1096,7 @@ function afterPaint(){
 function customCount(){const c=parseCustom(customText);return (c.cb.length||c.cw.length)?`✅ ${c.cb.length} سودا · ${c.cw.length} بيضا، رح يدخلوا اللعبة لما تبلّش`:'ما في بطاقات خاصة لسا'}
 function awardsHtml(){
   if(!V.st)return '';
-  const AW=[['w','😂','أضحك مهرّج','جولات ربحها','جولة وحدة ربحها'],['kr','👑','أطول حكم','جولات ع العرش','جولة وحدة ع العرش'],['tr','🗡️','أكبر خاين','خيانات','خيانة وحدة'],['ob','✋','أبو الاعتراضات','اعتراضات','اعتراض واحد'],['cp','⚔️','ملك الانقلابات','انقلابات ناجحة','انقلاب ناجح'],['bt','🎲','المقامر','رهانات','رهان واحد']];
+  const AW=[['w','😂','أكثر فوز بالجولات','جولات','جولة وحدة'],['kr','🃏','أطول فترة مع لقب مهرّج البلاط','جولات','جولة وحدة'],['tr','🗡️','أكثر خيانات','خيانات','خيانة وحدة'],['ob','✋','أكثر اعتراضات','اعتراضات','اعتراض واحد'],['bt','🎲','أكثر رهانات','رهانات','رهان واحد']];
   const out=AW.map(([k,ic,t,u,u1])=>{const vals=Object.entries(V.st).map(([n,o])=>[n,o[k]||0]);const mx=Math.max(0,...vals.map(x=>x[1]));if(!mx)return '';
     const who=vals.filter(x=>x[1]===mx).map(x=>esc(x[0])).join(' و');return `<div class="award"><div class="ic">${ic}</div><b>${t}</b>${who}<br><small>${mx===1?u1:mx+' '+u}</small></div>`}).join('');
   return out?`<div class="panel"><h3>🏅 جوائز البلاط</h3><div class="awards">${out}</div></div>`:'';
@@ -967,6 +1106,8 @@ function histHtml(){
   return `<div class="panel"><h3>😂 أضحك إجابات اللعبة</h3><div class="hist">`+V.hist.map((x,i)=>`<div><div class="bcard mini">${fillBlack(x.b,x.c)}</div><div class="who">الجولة ${i+1} · ${esc(x.n)}</div></div>`).join('')+`</div></div>`;
 }
 function tick(){
+  const censorClock=document.getElementById('censor-clock');
+  if(censorClock)censorClock.textContent='مهلة الرقابة · '+Math.max(0,Math.ceil((V.censorLeft-Date.now()+recvAt)/1000))+' ث';
   const el=document.getElementById('clock');if(!el||!V||V.left==null)return;
   const s=Math.max(0,Math.ceil((V.left-(Date.now()-recvAt))/1000));
   el.querySelector('b').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
