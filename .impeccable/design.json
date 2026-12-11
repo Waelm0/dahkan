@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T00:00:00Z",
+  "title": "Design System: مملكة ضحكان",
+  "extensions": {
+    "colorMeta": {
+      "crown-gold": { "role": "primary", "displayName": "Crown Gold", "canonical": "#e9b949", "tonalRamp": ["#2a1a00", "#a8791f", "#c8962f", "#e9b949", "#ffd77a"] },
+      "court-night": { "role": "neutral", "displayName": "Court Night", "canonical": "#0a1122", "tonalRamp": ["#050b19", "#0a1122", "#0f1a31", "#14213d", "#192a4b", "#253758", "#34497a"] },
+      "card-cream": { "role": "neutral", "displayName": "Card Cream", "canonical": "#fbf5e6" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Reem Kufi)", "purpose": "Hero title, end-game title, round winner name only." },
+      "card": { "displayName": "Black card", "purpose": "Prompt text; blanks in gold." },
+      "numeric": { "displayName": "Numbers", "purpose": "Scores, clock, points; tabular figures." }
+    },
+    "shadows": [
+      { "name": "panel", "value": "0 12px 32px #02061466", "purpose": "Panels, menus." },
+      { "name": "black-card", "value": "0 18px 40px #00000070, inset 0 0 0 7px #ffffff05, inset 0 0 0 8px #e9b94914", "purpose": "Prompt card with gold inner rim." },
+      { "name": "gold-lip", "value": "0 3px 0 #a8791f, 0 8px 20px #e9b94926", "purpose": "Primary button pressable lip." },
+      { "name": "statebar", "value": "0 8px 18px #02061480", "purpose": "Sticky state bar over scrolling content." },
+      { "name": "overlay", "value": "0 24px 60px #000000b0", "purpose": "Modal, crown announcement." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.2,.8,.2,1)", "purpose": "All entrances and lifts." },
+      { "name": "win-in", "value": "scale(.94)→1, opacity 0→1, .5s", "purpose": "Winning card in result view; no bounce." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "420px" },
+      { "name": "phone", "value": "640px" },
+      { "name": "two-column", "value": "960px" },
+      { "name": "wide-hand", "value": "1180px" }
+    ]
+  }
+}
