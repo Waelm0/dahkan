@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ملك الضحك · مهرّج البلاط</title>
+<title>مملكة ضحكان · ملك الضحك</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>👑</text></svg>">
 <meta name="description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
-<meta property="og:title" content="ملك الضحك · مهرّج البلاط">
+<meta property="og:title" content="مملكة ضحكان · ملك الضحك">
 <meta property="og:description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
-<meta property="og:image" content="https://waelm0.github.io/dahkan/og.png">
+<meta property="og:image" content="https://waelm0.github.io/dahkan/og.png?v=2">
 <meta property="og:url" content="https://waelm0.github.io/dahkan/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1e0f2b">
+<meta name="theme-color" content="#0a1122">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>/* PeerJS 1.5.4 (MIT License) https://peerjs.com */
@@ -26,122 +26,230 @@
 
 </script>
 <style>
+/* مملكة ضحكان — midnight navy + gold */
 :root{
-  --bg:#1e0f2b;--bg2:#2c1640;--panel:#341b4b;--line:#4d2d68;
-  --gold:#e9b949;--gold2:#ffd77a;--cream:#fff8ea;--ink:#1a1420;
-  --muted:#b9a7cc;--ok:#4cc38a;--bad:#ff6b7d;--blue:#7fb7ff;
+  --bg:#0a1122;--bg2:#0f1a31;--panel:#14213d;--panel2:#192a4b;--line:#253758;--line2:#34497a;
+  --gold:#e9b949;--gold2:#ffd77a;--gold-ink:#2a1a00;--cream:#fbf5e6;--ink:#17140f;
+  --text:#eef2fb;--muted:#a3b3d1;--ok:#4cc38a;--bad:#ff6b7d;--blue:#7fb7ff;
+  --r-sm:8px;--r:12px;--r-lg:18px;
+  --shadow:0 12px 32px #02061466;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --display:"Reem Kufi",Tajawal,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:Tajawal,system-ui,Tahoma,sans-serif;color:#f4ecff;min-height:100vh;
-  background:radial-gradient(1200px 600px at 80% -10%,#4a2366 0%,transparent 60%),
-             radial-gradient(900px 500px at -10% 110%,#3a1550 0%,transparent 60%),var(--bg);}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Tajawal,system-ui,Tahoma,sans-serif;color:var(--text);min-height:100vh;line-height:1.6;
+  background:radial-gradient(1100px 520px at 85% -12%,#1c2e5a 0%,transparent 62%),
+             radial-gradient(820px 480px at -10% 110%,#132650 0%,transparent 60%),var(--bg)}
 button,input,select{font:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:14px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.logo{font-family:"Reem Kufi",Tajawal,sans-serif;font-size:28px;color:var(--gold);letter-spacing:.5px;text-shadow:0 2px 0 #00000055}
-.logo small{font-family:Tajawal;font-size:13px;color:var(--muted);display:block;letter-spacing:0}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
-.chip b{color:var(--gold2);letter-spacing:3px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 320px}}
-.panel{background:linear-gradient(180deg,var(--bg2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px #00000033}
-.panel h3{margin:0 0 10px;font-size:17px;color:var(--gold2)}
+::selection{background:#e9b94955}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;border-radius:var(--r-sm)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #ffffff10}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:26px;line-height:1.15;color:var(--gold2)}
+.logo .mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#1f3260,#111c36);border:1px solid var(--line2);font-size:21px;box-shadow:inset 0 1px 0 #ffffff14}
+.logo small{font-family:Tajawal;font-size:13px;font-weight:500;color:var(--muted);display:block;letter-spacing:0}
+.chip{background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
+.chip b{color:var(--gold2);letter-spacing:3px;direction:ltr;unicode-bidi:isolate}
+
+/* layout + panels */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 320px}aside{position:sticky;top:16px;align-self:start}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:17px;color:var(--gold2);font-weight:800}
+.panel h4{font-weight:800}
 .muted{color:var(--muted);font-size:14px}
-.btn{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#ffffff10;color:#fff;padding:9px 16px;margin:3px;transition:.15s}
-.btn:hover{background:#ffffff1f}
-.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1700;border-color:#b8862a;font-weight:800}
-.btn.gold:hover{filter:brightness(1.06)}
-.btn.red{background:#ff6b7d22;border-color:#ff6b7d88;color:#ffd0d6}
-.btn.sm{padding:4px 10px;font-size:13px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-input,select{background:#0000002e;color:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%}
-select option{background:#2c1640}
+.center{text-align:center}
+.err{color:#ff9aa7}
+
+/* buttons: one primary (gold), one secondary (glass), one danger */
+.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:var(--r);border:1px solid var(--line2);background:#ffffff0c;color:var(--text);padding:8px 16px;margin:3px;font-weight:700;
+  transition:transform .15s var(--ease),background-color .15s,box-shadow .15s,filter .15s}
+.btn:hover:not(:disabled){background:#ffffff18;transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);border-color:#c8962f;font-weight:800;box-shadow:0 3px 0 #a8791f,0 8px 20px #e9b94926}
+.btn.gold:hover:not(:disabled){filter:brightness(1.06);background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn.gold:active:not(:disabled){box-shadow:0 1px 0 #a8791f}
+.btn.red{background:#ff6b7d14;border-color:#ff6b7d70;color:#ffd0d6}
+.btn.red:hover:not(:disabled){background:#ff6b7d26}
+.btn.sm{min-height:34px;padding:4px 11px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.wide{width:100%;min-height:48px;font-size:17px;margin:0}
+
+/* fields */
+label,.label{display:block;font-weight:700;font-size:14px;color:var(--muted);margin:0 0 6px}
+input,select{background:#050b19aa;color:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;max-width:100%;min-height:44px;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#7d8db0}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9b94930}
+select option{background:var(--bg2)}
+textarea{font:inherit;background:#050b19aa;color:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;width:100%;min-height:110px;resize:vertical;line-height:1.7}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.banner{border-radius:14px;padding:12px 16px;margin-bottom:14px;background:#e9b94918;border:1px solid #e9b94966;color:var(--gold2);font-weight:700}
-.banner.you{background:#4cc38a1c;border-color:#4cc38a88;color:#b9f5d6}
-.note{border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#ffffff0d;border:1px dashed var(--line)}
-.bcard{background:#120d16;color:#fff;border-radius:18px;padding:24px 22px;font-size:23px;line-height:1.9;font-weight:700;border:1px solid #e9b94955;box-shadow:0 10px 30px #00000066,inset 0 0 0 6px #ffffff06;position:relative;margin-bottom:14px}
-.bcard:after{content:"👑 ضحكان";position:absolute;left:16px;bottom:8px;font-size:12px;color:#e9b94999;font-family:"Reem Kufi"}
-.bcard.mini{font-size:18px;padding:16px 18px 26px;margin:0;box-shadow:none}
+.row.between{justify-content:space-between}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:#ffffff16}
+
+/* banners + notes */
+.banner{border-radius:var(--r);padding:12px 16px;margin-bottom:16px;background:#e9b94914;border:1px solid #e9b94955;color:var(--gold2);font-weight:700}
+.banner.you{background:#4cc38a18;border-color:#4cc38a80;color:#c3f7dc}
+.banner.bad{background:#ff6b7d16;border-color:#ff6b7d80;color:#ffc2cb}
+.note{border-radius:var(--r);padding:10px 14px;margin-bottom:10px;background:#ffffff08;border:1px dashed var(--line2)}
+
+/* black card */
+.bcard{background:radial-gradient(120% 90% at 100% 0%,#1b1f2b 0%,#0b0d13 60%);color:#fff;border-radius:22px;padding:28px 26px 40px;font-size:24px;line-height:1.9;font-weight:800;
+  border:1px solid #e9b94955;box-shadow:0 18px 40px #00000070,inset 0 0 0 7px #ffffff05,inset 0 0 0 8px #e9b94914;position:relative;margin-bottom:16px}
+.bcard:after{content:"👑 مملكة ضحكان";position:absolute;inset-inline-end:18px;bottom:10px;font-size:12px;color:#e9b949a0;font-family:var(--display);font-weight:600}
+.bcard.mini{font-size:18px;padding:16px 18px 30px;margin:0;box-shadow:inset 0 0 0 5px #ffffff05;border-radius:16px}
 .blank{color:var(--gold2);border-bottom:2px solid var(--gold);padding:0 4px}
-.blank.empty{color:#ffffff55}
-.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.wcard{position:relative;cursor:pointer;text-align:right;background:var(--cream);color:var(--ink);border:2px solid transparent;border-radius:14px;min-height:96px;padding:12px 12px 22px;font-weight:700;font-size:15px;line-height:1.5;box-shadow:0 4px 0 #d9cdb4;transition:.12s}
-.wcard:hover{transform:translateY(-2px)}
-.wcard.sel{border-color:var(--gold);box-shadow:0 0 0 3px #e9b94966,0 4px 0 #d9cdb4;transform:translateY(-3px)}
+.blank.empty{color:#ffffff50}
+.blank.changed{border:2px solid var(--ok);border-radius:6px}
+.blank.changed small{color:#b9f5d6;margin-inline-start:5px}
+
+/* white cards */
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+.wcard{position:relative;cursor:pointer;text-align:right;font-family:inherit;background:var(--cream);color:var(--ink);border:2px solid transparent;border-radius:16px;min-height:104px;padding:14px 14px 26px;font-weight:800;font-size:15.5px;line-height:1.55;
+  box-shadow:0 4px 0 #d3c6aa,0 10px 22px #00000035;transition:transform .16s var(--ease),box-shadow .16s,border-color .16s}
+button.wcard:hover{transform:translateY(-3px);box-shadow:0 6px 0 #d3c6aa,0 16px 28px #00000045}
+button.wcard:active{transform:translateY(0)}
+.wcard.sel{border-color:var(--gold);box-shadow:0 0 0 4px #e9b94966,0 6px 0 #d3c6aa,0 16px 30px #00000050;transform:translateY(-4px)}
 .wcard.used{opacity:.35;cursor:default}
-.wcard .badge{position:absolute;top:-9px;left:-9px;background:var(--gold);color:#2a1700;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:14px}
-.wcard:after{content:"ضحكان";position:absolute;left:10px;bottom:5px;font-size:10px;color:#00000040;font-family:"Reem Kufi"}
-.answers{display:grid;gap:12px}
-.ans{border-radius:18px;padding:4px;border:2px solid transparent}
-.ans.pick{border-color:var(--gold);box-shadow:0 0 24px #e9b94955}
-.ans.win{border-color:var(--ok);box-shadow:0 0 24px #4cc38a55}
-.ans .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px 4px;flex-wrap:wrap}
-.chaos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.ch{cursor:pointer;text-align:right;border-radius:12px;padding:10px;background:#ffffff0a;border:1px solid var(--line);color:#fff}
+.wcard .badge{position:absolute;top:-10px;inset-inline-end:-10px;background:var(--gold);color:var(--gold-ink);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 2px 0 #a8791f}
+.wcard:after{content:"ضحكان";position:absolute;inset-inline-end:12px;bottom:6px;font-size:10px;color:#00000040;font-family:var(--display);font-weight:600}
+.wcard.fresh{border-color:#32715a;box-shadow:0 0 0 2px #4cc38a99,0 4px 0 #d3c6aa}
+.wcard.fresh.sel{border-color:var(--gold);box-shadow:0 0 0 4px #e9b94966,0 4px 0 #d3c6aa}
+.card-change{display:block;color:#245c46;font-size:12px;margin:0 0 4px}
+.submitbar{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,transparent,var(--panel) 38%);padding:16px 0 4px;margin-top:6px;pointer-events:none}
+.submitbar>*{pointer-events:auto}
+.submitbar .btn.gold{min-width:180px;min-height:46px;font-size:16px}
+
+/* answers */
+.answers{display:grid;gap:14px}
+.ans{border-radius:20px;padding:4px;border:2px solid transparent;transition:border-color .2s,box-shadow .2s}
+.ans.pick{border-color:var(--gold);box-shadow:0 0 26px #e9b94950}
+.ans.win{border-color:var(--ok);box-shadow:0 0 26px #4cc38a50}
+.ans.spot{border-color:var(--blue);box-shadow:0 0 0 4px #7fb7ff40,0 0 34px #7fb7ff50}
+.ans .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px 4px;flex-wrap:wrap;font-weight:700}
+.answers.anim .ans{animation:flipIn .45s var(--ease) both}
+@keyframes flipIn{from{opacity:0;transform:translateY(14px) rotateX(35deg)}to{opacity:1;transform:none}}
+
+/* chaos + censor */
+.chaos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ch{cursor:pointer;text-align:right;font-family:inherit;border-radius:var(--r);padding:12px;background:#ffffff08;border:1px solid var(--line);color:var(--text);transition:transform .15s var(--ease),border-color .15s,background-color .15s}
+.ch:hover:not(:disabled){transform:translateY(-2px);border-color:var(--line2);background:#ffffff10}
 .ch b{display:block;color:var(--gold2);margin-bottom:4px}
-.ch span{font-size:12.5px;color:var(--muted);line-height:1.5;display:block}
-.ch.sel{border-color:var(--gold);background:#e9b9491a}
-.ch:disabled{background:#0002;cursor:not-allowed}
-.ch:disabled b,.ch:disabled span{color:var(--muted)}
-.ch .who,.ch:disabled .who{color:#ffb2bf;font-size:12px}
-.chaos-group+ .chaos-group{margin-top:16px}
-.chaos-group h4{margin:0 0 8px;color:var(--gold2)}
-.ch.ready,.censor.ready{border:2px solid var(--gold);box-shadow:0 0 16px #e9b94945}
+.ch span{font-size:12.5px;color:var(--muted);line-height:1.55;display:block}
+.ch.sel{border-color:var(--gold);background:#e9b94918}
+.ch:disabled{background:#00000030;cursor:not-allowed}
+.ch:disabled b,.ch:disabled span{color:#8292b3}
+.ch .who,.ch:disabled .who{color:#ffb2bf;font-size:12px;margin-top:6px}
+.chaos-group+.chaos-group{margin-top:16px}
+.chaos-group h4{margin:0 0 8px;color:var(--gold2);font-size:15px}
+.ch.ready,.censor.ready{border:2px solid var(--gold);box-shadow:0 0 18px #e9b94940}
 .censor{width:100%}
 .censor p{margin:4px 0 0}
 .censor .pl{flex-wrap:wrap}
-.wcard.fresh{border-color:#32715a;box-shadow:0 0 0 2px #4cc38a99,0 4px 0 #d9cdb4}
-.wcard.fresh.sel{border-color:var(--gold);box-shadow:0 0 0 3px #e9b94966,0 4px 0 #d9cdb4}
-.card-change{display:block;color:#245c46;font-size:12px;margin:0 0 4px}
-.blank.changed{border:2px solid var(--ok);border-radius:6px}
-.blank.changed small{color:#b9f5d6;margin-inline-start:5px}
-@media(max-width:420px){.hand,.chaos{grid-template-columns:repeat(2,minmax(0,1fr))}.bcard{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){
-  .answers.anim .ans,#crownfx div,.clock.low{animation:none}
-}
-.pl{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #ffffff12}
+
+/* players + scoreboard */
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff10}
 .pl:first-of-type{border-top:0}
-.pl .nm{font-weight:700}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-end:6px}
-.dot.off{background:#777}
-.tag{font-size:11.5px;border-radius:6px;padding:1px 7px;margin-inline-start:4px;background:#7fb7ff22;color:var(--blue);font-weight:700}
-.tag.king{background:#e9b94922;color:var(--gold2)}
-.score{font-size:20px;font-weight:800;min-width:34px;text-align:center;color:var(--gold2)}
-.log{font-size:13.5px;color:var(--muted);line-height:1.8;max-height:230px;overflow:auto}
-.code{font-size:44px;font-weight:800;letter-spacing:10px;color:var(--gold2);direction:ltr;text-align:center;font-family:monospace}
-.center{text-align:center}
-.err{color:var(--bad)}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#120d16;border:1px solid var(--gold);color:#fff;padding:10px 18px;border-radius:12px;z-index:50;display:none;max-width:90vw;box-shadow:0 8px 30px #000a}
-.modal{position:fixed;inset:0;background:#000b;z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
-.modal .panel{max-width:760px;line-height:1.9}
-.modal h4{color:var(--gold2);margin:14px 0 4px}
-.crown{font-size:60px;text-align:center}
-textarea{font:inherit;background:#0000002e;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:110px;resize:vertical;line-height:1.7}
-.strip{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:4px}
-.strip span{white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.pl .nm{font-weight:800}
+aside .pl>.row{flex-wrap:nowrap;flex:none}
+aside .pl .btn.sm{min-height:30px;min-width:30px;padding:2px 7px;margin:1px}
+.who-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.av{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1f3260;border:1px solid var(--line2);color:var(--gold2);font-weight:800;font-size:15px;position:relative}
+.av.off{filter:grayscale(1);opacity:.55}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-end:6px;box-shadow:0 0 0 3px #4cc38a26}
+.dot.off{background:#6b7590;box-shadow:none}
+.tag{display:inline-block;font-size:11.5px;line-height:1.6;border-radius:999px;padding:0 8px;margin-inline-start:4px;background:#7fb7ff1f;color:var(--blue);font-weight:800;border:1px solid #7fb7ff33}
+.tag.king{background:#e9b9491f;color:var(--gold2);border-color:#e9b94944}
+.score{font-size:20px;font-weight:800;min-width:36px;text-align:center;color:var(--gold2);font-variant-numeric:tabular-nums}
+.log{font-size:13.5px;color:var(--muted);line-height:1.85;max-height:230px;overflow:auto}
+.strip{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:4px}
+.strip span{white-space:nowrap;background:#ffffff0a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
 .strip span b{color:var(--gold2)}
 .score,.strip b,bdi.num{direction:ltr;unicode-bidi:isolate}
 @media(min-width:960px){.strip{display:none}}
-.ans.spot{border-color:var(--blue);box-shadow:0 0 0 3px #7fb7ff44,0 0 30px #7fb7ff40}
-.answers.anim .ans{animation:flipIn .45s both}
-@keyframes flipIn{from{opacity:0;transform:translateY(14px) rotateX(35deg)}to{opacity:1;transform:none}}
+
+/* lobby */
+.code{font-size:52px;font-weight:800;letter-spacing:12px;color:var(--gold2);direction:ltr;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.2;margin:4px 0 10px;text-shadow:0 0 30px #e9b94940}
+.invite{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.invite input{width:min(100%,380px);font-size:13px}
+.settings{display:grid;gap:12px}
+.settings .row{justify-content:space-between}
+.total{color:var(--gold2)}
+
+/* welcome */
+.top:has(+ .hero) .logo{visibility:hidden}
+.hero{max-width:560px;margin:28px auto 40px;text-align:center}
+.hero h1{font-family:var(--display);font-size:clamp(44px,9vw,72px);line-height:1.1;color:var(--gold2);margin:6px 0 8px;text-shadow:0 4px 30px #e9b94930}
+.hero .tagline{color:var(--muted);font-size:17px;margin:0 0 22px}
+.hero .crown-mark{font-size:44px;line-height:1}
+.fan{position:relative;height:178px;margin:0 auto 22px;max-width:380px}
+.fan>div{position:absolute;top:0;border-radius:16px;font-weight:800;text-align:right;box-shadow:0 14px 30px #00000066}
+.fan .fb{inset-inline-start:50%;width:210px;margin-inline-start:-105px;min-height:128px;padding:16px 16px 28px;background:#0b0d13;color:#fff;border:1px solid #e9b94955;font-size:15px;line-height:1.8;transform:rotate(-4deg);z-index:1}
+.fan .fw{width:132px;min-height:88px;top:78px;padding:12px;background:var(--cream);color:var(--ink);font-size:13.5px;line-height:1.5;box-shadow:0 4px 0 #d3c6aa,0 14px 30px #00000066}
+.fan .fw.a{inset-inline-end:0;transform:rotate(8deg);z-index:3}
+.fan .fw.b{inset-inline-start:0;transform:rotate(-10deg);z-index:2}
+.hero .panel{text-align:right;padding:22px}
+.hero .invited{font-family:var(--display);color:var(--gold2);font-size:22px;margin:0 0 14px;text-align:center}
+.hero #nm{width:100%}
+.join-code{display:flex;gap:8px}
+.join-code input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800}
+.steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.steps span{background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.steps b{color:var(--gold2)}
+[data-enter]>*{animation:enterUp .6s var(--ease) both}
+[data-enter]>*:nth-child(2){animation-delay:.06s}[data-enter]>*:nth-child(3){animation-delay:.12s}
+[data-enter]>*:nth-child(4){animation-delay:.18s}[data-enter]>*:nth-child(5){animation-delay:.24s}[data-enter]>*:nth-child(6){animation-delay:.3s}
+@keyframes enterUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* end of game */
+.winner{text-align:center;padding:28px 16px;background:radial-gradient(90% 120% at 50% 0%,#2a3a66 0%,var(--panel) 70%);border-color:#e9b94955}
+.winner h2{color:var(--gold2);font-family:var(--display);font-size:clamp(26px,5vw,38px);line-height:1.3;margin:6px 0}
+.rank{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff0c;font-weight:800;font-size:14px;flex:none}
+.rank.r1{background:var(--gold);color:var(--gold-ink)}.rank.r2{background:#cfd8e8;color:#1b2333}.rank.r3{background:#d39a6a;color:#2b1608}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.award{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.award .ic{font-size:30px}.award b{display:block;color:var(--gold2);margin:4px 0}.award small{color:var(--muted)}
+.hist{display:grid;gap:12px}
+.hist .who{color:var(--gold2);font-weight:700;padding:4px 8px 0}
+.teamtag{display:inline-block;font-size:12px;background:#e9b9491f;color:var(--gold2);border-radius:999px;padding:1px 10px;margin-bottom:6px;border:1px solid #e9b94944}
+
+/* overlays */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b1328f2;border:1px solid var(--gold);color:#fff;padding:11px 18px;border-radius:14px;z-index:50;display:none;max-width:90vw;box-shadow:0 10px 32px #000a;font-weight:700;animation:toastIn .3s var(--ease)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+.modal{position:fixed;inset:0;background:#020611cc;backdrop-filter:blur(4px);z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+.modal .panel{max-width:720px;line-height:1.95;padding:22px 24px}
+.modal h4{color:var(--gold2);margin:18px 0 4px;font-size:16px}
+.crown{font-size:60px;text-align:center;line-height:1.2}
 #crownfx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;pointer-events:none}
-#crownfx div{background:#120d16f0;border:2px solid var(--gold);border-radius:22px;padding:22px 36px;font-size:24px;font-weight:800;color:var(--gold2);text-align:center;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 70px #e9b94966;max-width:90vw}
+#crownfx div{background:#0b1328f2;border:2px solid var(--gold);border-radius:24px;padding:22px 36px;font-size:24px;font-weight:800;color:var(--gold2);text-align:center;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 80px #e9b94966;max-width:90vw}
 #crownfx div span{display:block;font-size:66px;line-height:1.2}
 @keyframes pop{from{transform:scale(.35);opacity:0}to{transform:none;opacity:1}}
-.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.award{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.award .ic{font-size:30px}.award b{display:block;color:var(--gold2);margin:4px 0}.award small{color:var(--muted)}
-.hist{display:grid;gap:10px}
-.hist .who{color:var(--gold2);font-weight:700;padding:4px 8px 0}
-.teamtag{display:inline-block;font-size:12px;background:#e9b94922;color:var(--gold2);border-radius:6px;padding:1px 8px;margin-bottom:6px}
-.submitbar{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,transparent,var(--panel) 35%);padding:14px 0 4px;margin-top:4px;pointer-events:none}
-.submitbar>*{pointer-events:auto}
-.clock{background:#00000033;border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
-.clock.low{background:#ff6b7d33;color:#ffd0d6;animation:pulse 1s infinite}
+.clock{display:inline-flex;align-items:center;gap:6px;background:#00000040;border:1px solid #e9b94944;border-radius:999px;padding:3px 12px;font-variant-numeric:tabular-nums;direction:ltr}
+.clock b{font-size:17px}
+.clock.low{background:#ff6b7d33;border-color:#ff6b7d;color:#ffd0d6;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
+
+/* phones */
+@media(max-width:640px){
+  .wrap{padding:12px}
+  .btn{min-height:44px}.btn.sm{min-height:44px;padding:6px 12px}
+  .logo{font-size:22px}.logo .mark{width:36px;height:36px}
+  .bcard{font-size:20px;padding:22px 18px 38px}
+  .code{font-size:42px;letter-spacing:8px}
+  .submitbar .btn.gold{width:100%}
+  .top .chip+.chip{display:none}
+  aside .pl .btn.sm{min-height:44px;min-width:40px}
+}
+@media(max-width:420px){.hand,.chaos{grid-template-columns:repeat(2,minmax(0,1fr))}.bcard{padding-inline:16px}.fan .fw{width:112px}}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .answers.anim .ans,#crownfx div,.clock.low,[data-enter]>*{animation:none}
+}
 </style>
 </head>
 <body>
@@ -916,7 +1024,7 @@ function logLine(l){
 }
 function strip(){if(!V||V.phase==='lobby')return '';return '<div class="strip">'+V.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<span>${V.king===p.name?'🃏 ':''}${esc(p.name)} <b>${p.score}</b></span>`).join('')+'</div>'}
 function header(){
-  return `<div class="top"><div class="logo">ملك الضحك <small>مهرّج البلاط · مملكة ضحكان</small></div><div class="row">${V&&V.code?`<span class="chip">الغرفة <b>${esc(V.code)}</b></span>`:''}${V&&V.total&&V.phase!=='lobby'&&V.phase!=='end'?`<span class="chip">الجولة ${Math.min(V.round,V.total)} / ${V.total}</span>`:''}<button class="btn sm" data-a="rules">📜 القواعد</button>${V?`<button class="btn sm red" data-a="leave">${armed==='leave'?'أكيد؟ اكبس كمان مرة':'🚪 خروج'}</button>`:''}</div></div>`;
+  return `<div class="top"><div class="logo"><span class="mark" aria-hidden="true">👑</span><div>مملكة ضحكان<small>ملك الضحك · مهرّج البلاط</small></div></div><div class="row">${V&&V.code?`<span class="chip">الغرفة <b>${esc(V.code)}</b></span>`:''}${V&&V.total&&V.phase!=='lobby'&&V.phase!=='end'?`<span class="chip">الجولة ${Math.min(V.round,V.total)} / ${V.total}</span>`:''}<button class="btn sm" data-a="rules">📜 القواعد</button>${V?`<button class="btn sm red" data-a="leave">${armed==='leave'?'أكيد؟ اكبس كمان مرة':'🚪 خروج'}</button>`:''}</div></div>`;
 }
 function render(){
   let h=header();
@@ -926,16 +1034,22 @@ function render(){
     const canResume=saved&&saved.G&&saved.G.phase!=='end'&&Date.now()-saved.ts<12*3600e3&&!isHost&&!wantJoin;
     const invited=ROOMQ.length===4&&!isHost;
     const codeVal=isHost?'':(myCode||(invited?ROOMQ:''));
-    h+=`<div class="panel" style="max-width:520px;margin:30px auto"><div class="crown">🃏👑🃏</div>
-    ${invited?`<h2 class="center" style="color:var(--gold2);font-family:'Reem Kufi';margin:0 0 10px">🎟️ معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
-    <p>اسمك</p><input id="nm" value="${esc(myName)}" maxlength="20" style="width:100%" placeholder="مثلاً: أحمد" autocomplete="nickname">
-    ${invited?`<input id="cd" type="hidden" value="${esc(codeVal)}"><div class="row" style="margin-top:14px"><button class="btn gold" data-a="join">ادخل اللعبة 🎉</button></div>
-      <hr style="border-color:#ffffff18;margin:18px 0"><button class="btn sm" data-a="create">أو افتح غرفة جديدة إلك</button>`
-    :`<div class="row" style="margin-top:14px"><button class="btn gold" data-a="create">افتح غرفة جديدة</button></div>
-    <hr style="border-color:#ffffff18;margin:18px 0"><p>أو ادخل كود غرفة موجودة</p>
-    <div class="row"><input id="cd" value="${esc(codeVal)}" maxlength="4" placeholder="ABCD" dir="ltr" style="text-transform:uppercase;width:130px;letter-spacing:4px"><button class="btn" data-a="join">انضم</button></div>`}
-    ${canResume?`<hr style="border-color:#ffffff18;margin:18px 0"><p class="muted">في لعبة كنت مضيفها (الغرفة ${esc(saved.G.code)})</p><button class="btn" data-a="resume">↩️ استرجع اللعبة</button>`:''}
-    ${status?`<p class="err">${esc(status)}</p>`:''}</div>`;
+    h+=`<div class="hero" data-enter>
+    <h1>مملكة ضحكان</h1>
+    <p class="tagline">لعبة الأخبار الناقصة للفريق. افتح غرفة، ابعت الرابط بشات Teams، واضحكوا.</p>
+    <div class="fan" aria-hidden="true"><div class="fw b">شبشب أمّك الطائر</div><div class="fb">وزارة التربية تقرّر إضافة <span class="blank">____</span> إلى المناهج الدراسية</div><div class="fw a">عبارة "السيستم واقع"</div></div>
+    <div class="panel">
+    ${invited?`<h2 class="invited">🎟️ معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
+    <label for="nm">اسمك</label><input id="nm" value="${esc(myName)}" maxlength="20" placeholder="مثلاً: أحمد" autocomplete="nickname">
+    ${invited?`<input id="cd" type="hidden" value="${esc(codeVal)}"><div style="margin-top:14px"><button class="btn gold wide" data-a="join">ادخل اللعبة 🎉</button></div>
+      <div class="divider">أو</div><button class="btn sm" data-a="create">افتح غرفة جديدة إلك</button>`
+    :`<div style="margin-top:14px"><button class="btn gold wide" data-a="create">افتح غرفة جديدة</button></div>
+    <div class="divider">أو ادخل غرفة موجودة</div>
+    <label for="cd">كود الغرفة</label>
+    <div class="join-code"><input id="cd" value="${esc(codeVal)}" maxlength="4" placeholder="ABCD" dir="ltr" autocomplete="off"><button class="btn" data-a="join">انضم</button></div>`}
+    ${canResume?`<div class="divider">لعبة سابقة</div><p class="muted">في لعبة كنت مضيفها (الغرفة ${esc(saved.G.code)})</p><button class="btn" data-a="resume">↩️ استرجع اللعبة</button>`:''}
+    ${status?`<p class="err" role="alert">${esc(status)}</p>`:''}</div>
+    <div class="steps"><span><b>١</b> افتح غرفة</span><span><b>٢</b> ابعت الرابط</span><span><b>٣</b> 4 لاعبين أو أكثر</span></div></div>`;
     paint(h+(showRules?rulesModal():''));
     return;
   }
@@ -943,16 +1057,16 @@ function render(){
   const me=myName,blanks=nb(V.black);
   const key=V.round+'|'+V.phase+'|'+(V.special?V.special.type:'')+'|'+V.hand.join('#')+'|'+V.black;
   if(key!==selKey){if(V.phase!=='play'||!sel.every(c=>V.hand.includes(c)))sel=[];selKey=key}
-  if(status)h+=`<div class="banner" style="color:#ffc2cb;border-color:#ff6b7d88;background:#ff6b7d18">${esc(status)}</div>`;
+  if(status)h+=`<div class="banner bad" role="alert">${esc(status)}</div>`;
   let M='';
 
   if(V.phase==='lobby'){
     M+=`<div class="panel center"><p class="muted">كود الغرفة</p><div class="code">${esc(V.code)}</div>
-      <div class="row" style="justify-content:center;margin-top:8px"><input id="inv" readonly value="${esc(inviteLink(V.code))}" dir="ltr" style="width:min(100%,380px);font-size:13px"><button class="btn gold" data-a="copy">📋 انسخ رابط الدعوة</button></div>
+      <div class="invite"><input id="inv" readonly value="${esc(inviteLink(V.code))}" dir="ltr" aria-label="رابط الدعوة"><button class="btn gold" data-a="copy">📋 انسخ رابط الدعوة</button></div>
       <p class="muted">ابعت الرابط بشات Teams: اللي بيفتحه بيكتب اسمه بس وبيدخل.</p></div><div class="panel"><h3>اللاعبون (${V.players.length}/8)</h3>`;
-    V.players.forEach(p=>{M+=`<div class="pl"><span><span class="dot${p.on?'':' off'}"></span>${esc(p.name)}${p.name===V.host?' <span class="tag">مضيف</span>':''}</span>${isHost&&p.name!==me?`<button class="btn sm red" data-a="kick" data-n="${esc(p.name)}">شيل</button>`:''}</div>`});
+    V.players.forEach(p=>{M+=`<div class="pl"><span class="who-cell"><span class="av${p.on?'':' off'}" aria-hidden="true">${esc([...p.name][0]||'?')}</span><span><span class="nm">${esc(p.name)}</span>${p.name===V.host?' <span class="tag">مضيف</span>':''}${p.on?'':' <span class="muted">· مفصول</span>'}</span></span>${isHost&&p.name!==me?`<button class="btn sm red" data-a="kick" data-n="${esc(p.name)}">شيل</button>`:''}</div>`});
     M+='</div>';
-    if(isHost)M+=`<div class="panel"><div class="row">عدد مرات تولّي كل لاعب دور الملك <select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select> مرات · المجموع <b style="color:var(--gold2)">${V.players.length*V.per}</b> جولة</div><div class="row" style="margin-top:10px">⏰ وقت الإجابة <select id="tmr">${[[0,'بدون وقت'],[45,'45 ثانية'],[60,'دقيقة'],[90,'دقيقة ونص'],[120,'دقيقتين'],[180,'3 دقايق']].map(([x,l])=>`<option value="${x}"${V.timer===x?' selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>
+    if(isHost)M+=`<div class="panel"><h3>⚙️ إعدادات اللعبة</h3><div class="settings"><div class="row"><label for="per" style="margin:0">عدد مرات تولّي كل لاعب دور الملك</label><select id="per">${[2,3,4].map(x=>`<option${V.per===x?' selected':''}>${x}</option>`).join('')}</select></div><div class="row"><span class="muted">المجموع</span><b class="total">${V.players.length*V.per} جولة</b></div><div class="row"><label for="tmr" style="margin:0">⏰ وقت الإجابة</label><select id="tmr">${[[0,'بدون وقت'],[45,'45 ثانية'],[60,'دقيقة'],[90,'دقيقة ونص'],[120,'دقيقتين'],[180,'3 دقايق']].map(([x,l])=>`<option value="${x}"${V.timer===x?' selected':''}>${l}</option>`).join('')}</select></div></div><div class="row" style="margin-top:16px"><button class="btn gold" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة 🎬</button>${V.players.length<4?'<span class="muted">لازم 4 لاعبين على الأقل</span>':''}</div><p class="muted">⚠️ إنت المضيف: خلّي هالصفحة مفتوحة طول اللعبة. إذا انعملها تحديث بالغلط، بترجع لحالها.</p></div>
       <div class="panel"><h3>⭐ بطاقات خاصة بفريقكم <span class="muted" style="font-weight:400">(اختياري)</span></h3>
       <p class="muted" style="margin-top:0">كل سطر بطاقة. السطر اللي فيه ____ بيصير بطاقة سودا، والباقي بيضا. مثلاً:<br>«اجتماع الصبح اتأجّل بسبب ____» · «لابتوب أبو سمير»</p>
       <textarea id="custom" placeholder="اكتب بطاقاتكم هون...">${esc(customText)}</textarea>
@@ -964,8 +1078,8 @@ function render(){
     const r=V.players.slice().sort((a,b)=>b.score-a.score);
     const top=r[0].score,tied=r.filter(p=>p.score===top);
     const title=V.king?esc(V.king)+' ربح تاج الضحك!':(top<=0?'ما حدا ربح التاج هالمرة 😅':tied.length>1?'تعادل بين '+tied.map(p=>esc(p.name)).join(' و'):esc(r[0].name)+' ربح تاج الضحك!');
-    M+=`<div class="panel center"><div class="crown">👑</div><h2 style="color:var(--gold2);font-family:'Reem Kufi'">${title}</h2>${V.king?'<p class="muted">مهرّج البلاط بآخر اللعبة هو الرابح</p>':''}</div><div class="panel"><h3>الترتيب النهائي</h3>`+r.map((p,i)=>`<div class="pl"><span>${i+1}. ${esc(p.name)}${V.king===p.name?' 👑':''}</span><span class="score">${p.score}</span></div>`).join('')+'<div class="row" style="margin-top:14px">'+(isHost?'<button class="btn gold" data-a="again">🔁 لعبة جديدة بنفس الغرفة</button>':'<span class="muted" style="width:100%">استنى المضيف يبلّش لعبة جديدة بنفس الغرفة، أو:</span>')+'<button class="btn" data-a="newroom">➕ غرفة جديدة</button><button class="btn red" data-a="leave">🚪 خروج</button></div>'+(isHost?'<p class="muted" style="font-size:13px">إذا عملت غرفة جديدة أو طلعت، الغرفة الحالية بتتسكّر عند الكل.</p>':'')+'</div>'+awardsHtml()+histHtml();
-    paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));afterPaint();document.title='ملك الضحك · مهرّج البلاط';return;
+    M+=`<div class="panel winner"><div class="crown">👑</div><h2>${title}</h2>${V.king?'<p class="muted">مهرّج البلاط بآخر اللعبة هو الرابح</p>':''}</div><div class="panel"><h3>الترتيب النهائي</h3>`+r.map((p,i)=>`<div class="pl"><span class="who-cell"><span class="rank r${i+1}">${i+1}</span><span class="nm">${esc(p.name)}${V.king===p.name?' 👑':''}</span></span><span class="score">${p.score}</span></div>`).join('')+'<div class="row" style="margin-top:14px">'+(isHost?'<button class="btn gold" data-a="again">🔁 لعبة جديدة بنفس الغرفة</button>':'<span class="muted" style="width:100%">استنى المضيف يبلّش لعبة جديدة بنفس الغرفة، أو:</span>')+'<button class="btn" data-a="newroom">➕ غرفة جديدة</button><button class="btn red" data-a="leave">🚪 خروج</button></div>'+(isHost?'<p class="muted" style="font-size:13px">إذا عملت غرفة جديدة أو طلعت، الغرفة الحالية بتتسكّر عند الكل.</p>':'')+'</div>'+awardsHtml()+histHtml();
+    paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));afterPaint();document.title='مملكة ضحكان · ملك الضحك';return;
   }
 
   const sp=V.special,iJudge=V.judge===me,inS=V.subm.includes(me),judgeOff=!(V.players.find(p=>p.name===V.judge)||{}).on,J=iJudge||(isHost&&judgeOff);
@@ -1033,7 +1147,7 @@ function render(){
   paint(h+`<div class="layout"><main>${M}</main><aside>${board()}</aside></div>`+(showRules?rulesModal():''));
   afterPaint();
   const turn=(V.phase==='play'&&inS&&!V.mySub)||(['judge','tiebreak'].includes(V.phase)&&iJudge)||(V.phase==='confirm'&&iJudge)||(V.phase==='vote'&&V.canVote&&V.myVote==null)||(V.phase==='king'&&V.king===me)||(V.phase==='result'&&iJudge);
-  document.title=(turn?'🔔 دورك! · ':'')+'ملك الضحك · مهرّج البلاط';
+  document.title=(turn?'🔔 دورك! · ':'')+'مملكة ضحكان · ملك الضحك';
   tick();
 }
 
