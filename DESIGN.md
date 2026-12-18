@@ -236,6 +236,8 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - Sizes: 42px default, 34px `.sm`, 48px `.wide`; 44px minimum on touch.
 - States: hover raises 1px and lightens the tint; active presses down 1px and scales to .98; disabled is at 40% opacity; focus shows a visible 3px gold ring.
 - Two-step destructive actions relabel to "أكيد؟ …" for 4 seconds.
+- **Toggle on** `.btn.on`: a state, not an action (e.g. "✏️ خلصت تعديل"): gold tint `#e9b9491f`, gold border and gold-light text. Never the solid gold primary.
+- **Equal choices get no primary:** alliance offer ("وافق على التحالف" / "ارفض"), the censorship targets ("بدّل البطاقة N"), the judge's answer picks and the voters' buttons are all secondary.
 
 **State bar** `.statebar`: the round line (muted, 13.5px) above the action message (800, 17px) and the clock. Variants: `.turn` (gold border, gold tint, gold text: it's your move), `.done` (green: submitted, with "تراجع"), `.you` (King-informational). When the King is on stage, the whole main column gets `main.on-stage`.
 
@@ -243,6 +245,12 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - **Black card** `.bcard`: the prompt (a linear 160° fade from #1b1f2b to #0b0d13, never radial), with blanks drawn as gold underlined slots; empty blanks are #ffffff8c.
 - **White card** `.wcard`: a cream answer in your hand, with a faint "ضحكان" watermark. States are `.sel` (gold ring + lift + order badge), `.used` (muted cream #cfc6b2, no lip, labelled "بإجابتك", full-contrast text) and `.fresh` (green ring and label; replaced by a single note when the whole hand is new).
 - **Answer card** `.ans`: a mini black card (no watermark) with a gold number badge; the number is not repeated as text (screen readers get `aria-label="الإجابة N"`). Outline states: picked = gold, spotlight = blue plus the "👉 عم تنقرا هلق" tag. In the result view the winner moves first, at full size, with a +N chip and the Reem Kufi name; the other answers drop to 62% opacity with author chips.
+
+**Forms inside a panel** (واسطة, game settings) use the `.settings` grid with a visible `<label>` per field and a primary button that names the result ("بدّل البطاقة"), not "تأكيد".
+
+**Score editing** (host, after "✏️ تعديل النقاط"): the court panel gets `.editing`, and each player's −/score/+/"🎭 اللقب" controls move to their own line under the name, so names and role tags never wrap.
+
+**Announcements:** a new مهرّج البلاط is announced once, by the 🎭 overlay; the same news is not also sent as a toast.
 
 **Panels** `.panel`: a navy gradient surface with an 18px radius and a gold 19px title. **Disclosure panels** (chaos dock, end-game log, rules sections) use `<details>`. The summary is at least 44px tall with a ▾/▴ (or +/−) marker, and nothing collapsible is open by default except the first rules section.
 
@@ -254,7 +262,7 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 
 **Rules dialog.** `role="dialog"`, rendered into `#modal-root`. It opens with focus on ✕, traps Tab, closes on Esc, and returns focus to its trigger. It starts with a 4-step numbered "how to play" grid, followed by collapsible sections.
 
-**Icon vocabulary (emoji, fixed meanings).** Buttons, headings, banners and log lines use only these; anything else is written in words. Documented extras: ⏳/✅ in the "who submitted" chips, 👉 on the read-now tag, ✏️ on "تعديل النقاط", ✕ to close a dialog. The end-game title uses 🏆, never a large 👑 (👑 is the King role): 👑 the King (the round's judge) · 🎭 مهرّج البلاط (the title holder) · 🌀 chaos cards · ⚔️ duel · 🗡️ betrayal · 🤝 alliance · 🎲 bet · 🏆 round/game win · ⏰ timer · 🔔 your turn (also the tab favicon) · 📜 rules/log · 🚪 leave. 🃏 is reserved for deck content.
+**Icon vocabulary (emoji, fixed meanings).** Buttons, headings, banners and log lines use only these; anything else is written in words. The واسطة panel uses 🌀 (it is a chaos card), never 🤝 (alliance). Documented extras: ⏳/✅ in the "who submitted" chips, 👉 on the read-now tag, ✏️ on "تعديل النقاط", ✕ to close a dialog. The end-game title uses 🏆, never a large 👑 (👑 is the King role): 👑 the King (the round's judge) · 🎭 مهرّج البلاط (the title holder) · 🌀 chaos cards · ⚔️ duel · 🗡️ betrayal · 🤝 alliance · 🎲 bet · 🏆 round/game win · ⏰ timer · 🔔 your turn (also the tab favicon) · 📜 rules/log · 🚪 leave. 🃏 is reserved for deck content.
 
 ## Do's and Don'ts
 
