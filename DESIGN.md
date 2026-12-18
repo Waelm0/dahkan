@@ -218,7 +218,36 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - `0 8px 18px #02061480`: the sticky state bar, separating it from content that scrolls underneath.
 - `0 24px 60px #000000b0`: modal and crown overlay.
 
-**The Lift Means Selected Rule.** Only a selected white card lifts. Hover lifts are 1px for buttons and nothing for panels.
+**The Lift Means Selected Rule.** A selected white card rests 6px up. On fine pointers, hovering a white card in your hand lifts it 3px and tilts it toward the pointer. Hover lifts are 1px for buttons and nothing for panels.
+
+## Motion
+
+**Cards behave like cards.** Motion only shows something that changed: a card is dealt, flipped, picked up, thrown onto the table, revealed, or a crown changes hands. Sections don't fade in and nothing loops on its own. The one exception is the landing deck, which follows the pointer.
+
+**How it's built.** CSS 3D transforms and the browser's Web Animations API. No libraries and no build step. Only `transform` and `opacity` animate. Each animation is registered with `play(selector, keyframes, duration, {delay, ease, back})`. Because the screen repaints on every update, `mResume()` re-attaches every running animation to the fresh elements at its elapsed time. Animations are scoped to room|phase|round and dropped when the phase changes. `fx3d()` compares the new state with the last one it saw (`mo`) and only animates the difference.
+
+**Card back** (`.cback`). The black card's back is a gold lattice on #0b0d13 with a framed "ضحكان" wordmark in Reem Kufi. The white card's back is the same lattice in navy on cream. The back is mirrored (`scaleX(-1)`) so it reads correctly at 180°, and it is swapped out at the edge-on midpoint (keyframe offset .5) on the same easing as the flip.
+
+**Easing.** Settle: `cubic-bezier(.16,1,.3,1)`. Flip: `cubic-bezier(.33,.66,.2,1)`. Perspective is 1000–1200px for cards and 300–400px for small flaps.
+
+| Moment | Motion | Time |
+|---|---|---|
+| Landing | The black card flips from its back, then the two white cards fan out from behind it. On fine pointers the deck tilts toward the cursor (±12°). | 900ms |
+| Room code | Letters flap down one by one | 90ms apart |
+| Player joins | Lobby row swings down from its top edge | 600ms |
+| New black card | Flips over from its back | 780ms |
+| Deal | New hand cards fly from the black card and flip face up | 760ms, 75ms apart |
+| Select / deselect | Lifts with a 16° tip and settles 6px up / drops back | 440 / 300ms |
+| Hover (fine pointers) | 3px lift plus a tilt toward the pointer (up to 8°) | 220ms |
+| Submit | A copy of the card arcs onto its blank and shrinks away | 640ms |
+| Reveal | Answers flip one by one; their buttons fade in after | 700ms, 200ms apart |
+| Win | The winning card rises and tips forward; the +N chip and the score in the strip flap over | 880ms |
+| New Jester | Overlay swings in and 🎭 spins like a coin (3 turns), then swings out | 2.65s |
+| Chaos, duel, betrayal, alliance | A herald card drops from the top with its icon spinning, then leaves. It waits for the crown overlay. Other events stay toasts. | 2.9s |
+| Rules dialog | Opens with a 14° swing | 420ms |
+| End | Title swings in, the ranking flips in from last place to first, the first-place medal spins, the awards turn in | about 2.5s |
+
+**Reduced motion.** With `prefers-reduced-motion`, nothing animates. Overlays appear and disappear in place and the herald falls back to a toast.
 
 ## Shapes
 
@@ -273,7 +302,8 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - **Do** use the 4/8/12/16/24 spacing steps and the existing radii (8/12/16/18/22/999).
 - **Do** show state with outlines (`outline-offset: 5px`) and translucent tints such as `#e9b9491f`.
 - **Do** keep touch targets ≥44px on coarse pointers and announce phase changes through `#sr-live`.
-- **Do** honour `prefers-reduced-motion`: entrances and lifts rest.
+- **Do** honour `prefers-reduced-motion`: no animation at all (see Motion).
+- **Do** give every new animation a state diff in `fx3d()` so it plays once per change, never on every repaint.
 
 ### Don't:
 - **Don't** add glow shadows (`0 0 Npx <colour>`), radial halo backgrounds or text-shadows.
@@ -284,4 +314,5 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - **Don't** show the same fact twice on one screen (round number, a winner's points, the Jester title, the host reminder).
 - **Don't** put a label only in a `title` tooltip: touch screens have no hover.
 - **Do** write button labels that say what happens next ("ابدأ الجولة 3", "ثبّت الإجابة 2", "شوف النتيجة النهائية").
+- **Don't** animate layout properties (top, left, width, height) or add idle loops; motion is transform and opacity only.
 - **Don't** introduce paid services, external UI frameworks or build steps: the game is one `index.html` on GitHub Pages.
