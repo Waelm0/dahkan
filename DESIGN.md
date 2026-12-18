@@ -175,7 +175,7 @@ A night palette: navy does the structure, gold means "the crown / your turn", cr
 - **Spotlight Blue** (#7fb7ff): the King's "reading this one now" outline, and neutral info tags (host).
 
 ### Named Rules
-**The One Gold Rule.** Gold means "act here" or "crown". If two gold buttons compete on one screen, one of them is wrong.
+**The One Gold Rule.** Gold means "act here" or "crown". If two gold buttons compete on one screen, one of them is wrong. In practice: the lobby's gold button is "انسخ رابط الدعوة" until 4 players have joined, then "بلّش اللعبة · N جولة"; the judge's per-answer "اختار الإجابة N" and the voters' "صوّت للإجابة N" are secondary (only the cast vote turns gold); a selected chaos card's confirm button takes the gold from "سلّم الإجابة" until it is played or cancelled. Scores and totals use the text colour, not gold.
 **The Tint, Not Glow Rule.** States are shown with a solid outline or a translucent tint (e.g. `#e9b9491f`), never with a coloured blur shadow.
 
 ## Typography
@@ -199,10 +199,11 @@ Use Western digits (1, 2, 3) throughout. They match the room codes and timers.
 ## Layout
 
 - **Container:** `.wrap` max 1180px, centred, 16px side padding.
-- **Game layout:** a single column below 960px. From 960px up: `minmax(0,1fr) 320px` with the court/score sidebar (`aside`) on the left side of the RTL flow. Below 960px a compact score strip replaces the sidebar summary.
+- **Game layout:** a single column below 960px. From 960px up: `minmax(0,1fr) 320px` with the court/score sidebar (`aside`) on the left side of the RTL flow. Below 960px the compact score strip carries the scores, and the court panel folds into a closed `<details class="board-dock">` so scores are not shown twice.
+- **Solo screens:** the lobby and the end screen use `.layout.solo` (one centred 780px column). They have no sidebar: in the lobby the log only repeated the player list, and on the end screen the log sits at the bottom of the column.
 - **Hand grid:** auto-fill columns; 5 columns from 1180px; 2 columns at ≤640px.
 - **Breakpoints:** 420px (chaos grid), 640px (phone: header collapses into a ⋯ menu, round chip hidden), 960px (two-column layout), 1180px (five-card hand). `pointer: coarse` raises every button to 44px.
-- **Spacing scale:** 4 / 8 / 12 / 16 / 24px. Panels are 16px apart and have 16px padding; inline groups use 6–8px gaps.
+- **Spacing scale:** 4 / 8 / 12 / 16 / 24px. Every section in a column is 16px from the next (state bar, notes, "who submitted" row, hints, answer list, panels); no negative margins. Grids inside a panel use 12px (chaos cards, awards) or 16px (answer list, history). Inline groups use 8px gaps. The last child of `main`/`aside` has no bottom margin, so the column gap stays 16px.
 - **Sticky state bar:** `position: sticky; top: 0` at the top of the main column, so the turn message and the clock stay visible while a player scrolls their hand.
 
 ## Elevation & Depth
@@ -239,13 +240,13 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 **State bar** `.statebar`: the round line (muted, 13.5px) above the action message (800, 17px) and the clock. Variants: `.turn` (gold border, gold tint, gold text: it's your move), `.done` (green: submitted, with "تراجع"), `.you` (King-informational). When the King is on stage, the whole main column gets `main.on-stage`.
 
 **Cards.**
-- **Black card** `.bcard`: the prompt, with blanks drawn as gold underlined slots.
-- **White card** `.wcard`: a cream answer in your hand, with a faint "ضحكان" watermark. States are `.sel` (gold ring + lift + order badge), `.used` (35% opacity) and `.fresh` (green ring and label; replaced by a single note when the whole hand is new).
-- **Answer card** `.ans`: a mini black card with a gold number badge. Outline states: picked = gold, spotlight = blue plus the "👉 عم تنقرا هلق" tag. In the result view the winner moves first, at full size, with a +N chip and the Reem Kufi name; the other answers drop to 62% opacity with author chips.
+- **Black card** `.bcard`: the prompt (a linear 160° fade from #1b1f2b to #0b0d13, never radial), with blanks drawn as gold underlined slots; empty blanks are #ffffff8c.
+- **White card** `.wcard`: a cream answer in your hand, with a faint "ضحكان" watermark. States are `.sel` (gold ring + lift + order badge), `.used` (muted cream #cfc6b2, no lip, labelled "بإجابتك", full-contrast text) and `.fresh` (green ring and label; replaced by a single note when the whole hand is new).
+- **Answer card** `.ans`: a mini black card (no watermark) with a gold number badge; the number is not repeated as text (screen readers get `aria-label="الإجابة N"`). Outline states: picked = gold, spotlight = blue plus the "👉 عم تنقرا هلق" tag. In the result view the winner moves first, at full size, with a +N chip and the Reem Kufi name; the other answers drop to 62% opacity with author chips.
 
 **Panels** `.panel`: a navy gradient surface with an 18px radius and a gold 19px title. **Disclosure panels** (chaos dock, end-game log, rules sections) use `<details>`. The summary is at least 44px tall with a ▾/▴ (or +/−) marker, and nothing collapsible is open by default except the first rules section.
 
-**Chips and tags.** `.chip` for header facts: room code, round, host. `.subchip` for "who submitted" (⏳ → ✅). Role tags: `.tag.judge` for "👑 الملك" (gold tint) and `.tag.jester` for "🎭 مهرّج البلاط" (solid cream pill). The default `.tag` is blue info.
+**Chips and tags.** `.chip` for header facts: room code and host. The round number lives only in the state bar. `.subchip` for "who submitted" (⏳ → ✅). Role tags: `.tag.judge` for "👑 الملك" (gold tint) and `.tag.jester` for "🎭 مهرّج البلاط" (solid cream pill). The default `.tag` is blue info.
 
 **Inputs.** A dark translucent field with a hairline-strong border, 44px tall and 12px radius; on focus the border turns gold with a 3px gold ring. Errors set `aria-invalid`, a rose border and a `.field-err` line directly under the field.
 
@@ -253,7 +254,7 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 
 **Rules dialog.** `role="dialog"`, rendered into `#modal-root`. It opens with focus on ✕, traps Tab, closes on Esc, and returns focus to its trigger. It starts with a 4-step numbered "how to play" grid, followed by collapsible sections.
 
-**Icon vocabulary (emoji, fixed meanings):** 👑 the King (the round's judge) · 🎭 مهرّج البلاط (the title holder) · 🌀 chaos cards · ⚔️ duel · 🗡️ betrayal · 🤝 alliance · 🎲 bet · 🏆 round/game win · ⏰ timer · 🔔 your turn (also the tab favicon) · 📜 rules/log · 🚪 leave. 🃏 is reserved for deck content.
+**Icon vocabulary (emoji, fixed meanings).** Buttons, headings, banners and log lines use only these; anything else is written in words. Documented extras: ⏳/✅ in the "who submitted" chips, 👉 on the read-now tag, ✏️ on "تعديل النقاط", ✕ to close a dialog. The end-game title uses 🏆, never a large 👑 (👑 is the King role): 👑 the King (the round's judge) · 🎭 مهرّج البلاط (the title holder) · 🌀 chaos cards · ⚔️ duel · 🗡️ betrayal · 🤝 alliance · 🎲 bet · 🏆 round/game win · ⏰ timer · 🔔 your turn (also the tab favicon) · 📜 rules/log · 🚪 leave. 🃏 is reserved for deck content.
 
 ## Do's and Don'ts
 
@@ -271,5 +272,8 @@ Depth comes from tonal layering (night → panel → panel high) plus a small se
 - **Don't** add a second accent colour or put gold on non-actionable decoration beyond headings and the crown.
 - **Don't** use side-bar accent borders on rounded panels, or nest panels more than two deep.
 - **Don't** swap the emoji meanings: 👑 is always the King, 🎭 is always the Jester.
-- **Don't** show host-only editing controls (−/+/🎭) unless the host has turned on "✏️ تعديل النقاط".
+- **Don't** show host-only editing controls (−/+/🎭 اللقب) unless the host has turned on "✏️ تعديل النقاط".
+- **Don't** show the same fact twice on one screen (round number, a winner's points, the Jester title, the host reminder).
+- **Don't** put a label only in a `title` tooltip: touch screens have no hover.
+- **Do** write button labels that say what happens next ("ابدأ الجولة 3", "ثبّت الإجابة 2", "شوف النتيجة النهائية").
 - **Don't** introduce paid services, external UI frameworks or build steps: the game is one `index.html` on GitHub Pages.
