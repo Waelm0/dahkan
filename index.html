@@ -216,7 +216,7 @@ details.board-dock>summary{display:none}}
 .hero #nm{width:100%}
 .join-code{display:flex;gap:8px}
 .join-code input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800}
-.steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
 .steps span{background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
 .steps b{color:var(--gold2)}
 [data-enter]>*{animation:enterUp .6s var(--ease) both}
@@ -1151,7 +1151,7 @@ function render(){
     const inv=f=>errField===f?` aria-invalid="true" aria-describedby="${f}-err"`:'';
     h+=`<div class="hero" data-enter>
     <h1>مملكة ضحكان</h1>
-    <p class="tagline">لعبة الأخبار الناقصة للفريق. افتح غرفة، ابعت الرابط بشات Teams، واضحكوا.</p>
+    <p class="tagline">لعبة الأخبار الناقصة للفريق على Teams</p>
     <div class="fan" aria-hidden="true"><div class="fw b">شبشب أمّك الطائر</div><div class="fb">وزارة التربية تقرّر إضافة <span class="blank">____</span> إلى المناهج الدراسية</div><div class="fw a">عبارة "السيستم واقع"</div></div>
     <div class="panel">
     ${invited?`<h2 class="invited">معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
@@ -1164,8 +1164,8 @@ function render(){
     <div class="join-code"><input id="cd" value="${esc(codeVal)}" maxlength="4" placeholder="ABCD" dir="ltr" autocomplete="off"${inv('cd')}><button class="btn" data-a="join">انضم</button></div>${errP('cd')}`}
     ${canResume?`<div class="divider">لعبة سابقة</div><p class="muted">في لعبة كنت مضيفها (الغرفة ${esc(saved.G.code)})</p><button class="btn" data-a="resume">↩️ استرجع اللعبة</button>`:''}
     ${status&&!errField?`<p class="err" role="alert">${esc(status)}</p>`:''}</div>
-    <div class="steps"><span><b>1</b> افتح غرفة</span><span><b>2</b> ابعت الرابط</span><span><b>3</b> 4 لاعبين أو أكثر</span></div>
-    <button class="btn ghost" data-a="rules" style="margin-top:10px">📜 القواعد</button></div>`;
+    <div class="steps"><span><b>1</b> افتح غرفة</span><span><b>2</b> ابعت الرابط</span><span><b>3</b> بلّشوا لما تصيروا 4 أو أكثر</span></div>
+    <button class="btn ghost" data-a="rules" style="margin-top:16px">📜 القواعد</button></div>`;
     paint(h);
     if(errField&&errField!==lastErrField)document.getElementById(errField)?.focus();
     lastErrField=errField;
