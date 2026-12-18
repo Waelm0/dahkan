@@ -8,7 +8,7 @@
 <meta name="description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
 <meta property="og:title" content="مملكة ضحكان · ملك الضحك">
 <meta property="og:description" content="لعبة الأخبار الناقصة للفريق: افتح غرفة، ابعت الرابط، واضحكوا. مجانية وبدون حسابات.">
-<meta property="og:image" content="https://waelm0.github.io/dahkan/og.png?v=2">
+<meta property="og:image" content="https://waelm0.github.io/dahkan/og.png?v=3">
 <meta property="og:url" content="https://waelm0.github.io/dahkan/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -1154,7 +1154,7 @@ function render(){
     const inv=f=>errField===f?` aria-invalid="true" aria-describedby="${f}-err"`:'';
     h+=`<div class="hero" data-enter>
     <h1>مملكة ضحكان</h1>
-    <p class="tagline">لعبة الأخبار الناقصة للفريق على Teams</p>
+    <p class="tagline">الأخبار ناقصة… والأضحك بياخد التاج</p>
     <div class="fan" aria-hidden="true"><div class="fw b">شبشب أمّك الطائر</div><div class="fb">وزارة التربية تقرّر إضافة <span class="blank">____</span> إلى المناهج الدراسية</div><div class="fw a">عبارة "السيستم واقع"</div></div>
     <div class="panel">
     ${invited?`<h2 class="invited">معزوم على الغرفة <span dir="ltr">${esc(ROOMQ)}</span></h2>`:''}
@@ -1186,7 +1186,7 @@ function render(){
     setTurnIcon(false);
     M+=`<div class="panel center"><p class="muted">كود الغرفة</p><div class="code">${esc(V.code)}</div>
       <div class="invite"><input id="inv" readonly value="${esc(inviteLink(V.code))}" dir="ltr" aria-label="رابط الدعوة"><button class="btn${isHost&&V.players.length>=4?'':' gold'}" data-a="copy">انسخ رابط الدعوة</button></div>
-      <p class="muted">ابعت الرابط بشات Teams: اللي بيفتحه بيكتب اسمه بس وبيدخل.</p>
+      <p class="muted">ابعت الرابط لرعايا المملكة: اللي بيفتحه بيكتب اسمه وبيدخل.</p>
       ${isHost?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn${V.players.length>=4?' gold':''}" data-a="start" ${V.players.length<4?'disabled':''}>بلّش اللعبة · ${V.players.length*V.per} جولة</button></div><p class="muted" style="margin:8px 0 0">${V.players.length<4?`لازم 4 لاعبين على الأقل. هلق ${V.players.length}.`:'خلّي هالتاب مفتوح طول اللعبة. إذا انعمله تحديث بالغلط، بترجع اللعبة لحالها.'}</p>`:''}</div><div class="panel"><h3>اللاعبون (${V.players.length}/8)</h3>`;
     V.players.forEach(p=>{const k=armed==='kick:'+p.name;M+=`<div class="pl"><span class="who-cell"><span class="av${p.on?'':' off'}" aria-hidden="true">${esc([...p.name][0]||'?')}</span><span><span class="nm">${esc(p.name)}</span>${p.name===V.host?' <span class="tag">مضيف</span>':''}${p.on?'':' <span class="muted">· مفصول</span>'}</span></span>${isHost&&p.name!==me?`<button class="btn sm red" data-a="kick" data-n="${esc(p.name)}" aria-label="${k?'أكيد؟ شيل':'شيل'} ${esc(p.name)}">${k?'أكيد؟':'شيل'}</button>`:''}</div>`});
     M+='</div>';
@@ -1333,7 +1333,7 @@ app.addEventListener('click',e=>{
     return;
   }
   if(a==='newroom'){newRoom();return}
-  if(a==='copy'){const link=inviteLink(V.code),ok=()=>toast('تم النسخ. الصقه بشات Teams');
+  if(a==='copy'){const link=inviteLink(V.code),ok=()=>toast('تم النسخ. ابعته لرعايا المملكة');
     const fb=()=>{const i=document.getElementById('inv');if(i){i.select();try{document.execCommand('copy');ok()}catch(x){toast('انسخه يدوي من المربع')}}};
     try{navigator.clipboard.writeText(link).then(ok,fb)}catch(x){fb()}return}
   if(a==='spot'){send('spot',{i:+b.dataset.i});return}
